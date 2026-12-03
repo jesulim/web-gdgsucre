@@ -31,12 +31,6 @@ import unosquareLogo from "@/assets/sponsors/unosquare.webp"
 import vaquitaLogo from "@/assets/sponsors/vaquita-logo.webp"
 import xyzLogo from "@/assets/sponsors/xyz.webp"
 
-export type SponsorCategory =
-  | "Tecnología & Software"
-  | "Educación & Talento"
-  | "Ecosistema & Comunidad"
-  | "Industria & Servicios"
-
 export type SponsorMasonrySize = "compact" | "regular" | "featured"
 
 export type SponsorLogoTreatment =
@@ -50,7 +44,6 @@ export type SponsorLogoTreatment =
 export interface SponsorItem {
   id: string
   name: string
-  category: SponsorCategory
   logo: ImageMetadata
   darkLogo?: ImageMetadata
   emblem?: ImageMetadata
@@ -61,50 +54,6 @@ export interface SponsorItem {
   masonrySize: SponsorMasonrySize
   note: string
   url?: string
-  featuredInLanding?: boolean
-}
-
-export const SPONSOR_CATEGORY_META: Record<
-  SponsorCategory,
-  {
-    accentBarClass: string
-    dotClass: string
-    badgeClass: string
-    filterActiveClass: string
-  }
-> = {
-  "Tecnología & Software": {
-    accentBarClass: "bg-blue-500",
-    dotClass: "bg-blue-500",
-    badgeClass:
-      "bg-blue-pastel/70 text-black border-blue-500/30 dark:bg-blue-500/15 dark:text-io-accent dark:border-blue-500/30",
-    filterActiveClass:
-      "bg-blue-pastel text-black border-blue-500 dark:bg-blue-500/25 dark:text-white dark:border-io-accent",
-  },
-  "Educación & Talento": {
-    accentBarClass: "bg-green-500",
-    dotClass: "bg-green-500",
-    badgeClass:
-      "bg-green-pastel/70 text-black border-green-500/30 dark:bg-green-500/15 dark:text-io-green-light dark:border-green-500/30",
-    filterActiveClass:
-      "bg-green-pastel text-black border-green-500 dark:bg-green-500/25 dark:text-white dark:border-io-green-light",
-  },
-  "Ecosistema & Comunidad": {
-    accentBarClass: "bg-yellow-600",
-    dotClass: "bg-yellow-600",
-    badgeClass:
-      "bg-yellow-pastel/80 text-black border-yellow-600/35 dark:bg-yellow-600/15 dark:text-io-yellow dark:border-yellow-600/35",
-    filterActiveClass:
-      "bg-yellow-pastel text-black border-yellow-600 dark:bg-yellow-600/25 dark:text-white dark:border-io-yellow",
-  },
-  "Industria & Servicios": {
-    accentBarClass: "bg-red-500",
-    dotClass: "bg-red-500",
-    badgeClass:
-      "bg-red-pastel/75 text-black border-red-500/30 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30",
-    filterActiveClass:
-      "bg-red-pastel text-black border-red-500 dark:bg-red-500/25 dark:text-white dark:border-red-400",
-  },
 }
 
 export const ALL_SPONSOR_ASSET_MODULES: readonly ImageMetadata[] = [
@@ -144,7 +93,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "napp",
     name: "Fundación NAPP",
-    category: "Ecosistema & Comunidad",
     logo: nappLogo,
     darkLogo: nappDarkLogo,
     logoTreatment: "theme-pair",
@@ -152,34 +100,28 @@ export const SPONSORS: SponsorItem[] = [
     masonrySize: "featured",
     note: "Impulso a la innovación, mentoría y emprendimiento tecnológico.",
     url: "https://fundacion-napp.org/",
-    featuredInLanding: true,
   },
   {
     id: "10minds",
     name: "10MINDS",
-    category: "Educación & Talento",
     logo: tenMindsLogo,
     logoTreatment: "adaptive",
     masonrySize: "regular",
     note: "Formación y comunidad aliada en eventos anuales de Sucre.",
     url: "https://10minds.org/",
-    featuredInLanding: true,
   },
   {
     id: "jetbrains",
     name: "JetBrains",
-    category: "Tecnología & Software",
     logo: jetbrainsLogo,
     logoTreatment: "adaptive",
     masonrySize: "compact",
     note: "Herramientas y licencias para desarrolladores.",
     url: "https://www.jetbrains.com/",
-    featuredInLanding: true,
   },
   {
     id: "meru",
     name: "Meru",
-    category: "Tecnología & Software",
     logo: meruLogo,
     logoTreatment: "monochrome-dark",
     masonrySize: "regular",
@@ -188,18 +130,15 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "digital-harbor",
     name: "Digital Harbor",
-    category: "Tecnología & Software",
     logo: dhLogo,
     logoTreatment: "monochrome-dark",
     masonrySize: "featured",
     note: "Ingeniería de software conectando talento boliviano con proyectos globales.",
     url: "https://digitalharborbolivia.com/",
-    featuredInLanding: true,
   },
   {
     id: "helvetas",
     name: "Helvetas Bolivia",
-    category: "Ecosistema & Comunidad",
     logo: helvetasLogo,
     logoTreatment: "light-stage",
     masonrySize: "compact",
@@ -209,18 +148,15 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "vaquita",
     name: "Vaquita",
-    category: "Industria & Servicios",
     logo: vaquitaLogo,
     logoTreatment: "adaptive",
     imgScaleClass: "scale-125",
     masonrySize: "featured",
     note: "Soluciones financieras y pagos digitales para la comunidad.",
-    featuredInLanding: true,
   },
   {
     id: "dro-bots",
     name: "Dro-bots",
-    category: "Tecnología & Software",
     logo: droBotsLogo,
     logoTreatment: "light-stage",
     masonrySize: "compact",
@@ -230,7 +166,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "cca",
     name: "CCA Instituto Técnico",
-    category: "Educación & Talento",
     logo: ccaLogo,
     darkLogo: ccaDarkLogo,
     logoTreatment: "theme-pair",
@@ -242,7 +177,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "salvietti",
     name: "Salvietti",
-    category: "Industria & Servicios",
     logo: salviettiLogo,
     logoTreatment: "adaptive",
     imgScaleClass: "scale-135",
@@ -253,19 +187,16 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "nible",
     name: "Nible",
-    category: "Tecnología & Software",
     logo: nibleLogo,
     darkLogo: nibleDarkLogo,
     emblem: nibleEmblemLogo,
     logoTreatment: "theme-pair",
     masonrySize: "featured",
     note: "Diseño de producto digital y desarrollo tecnológico.",
-    featuredInLanding: true,
   },
   {
     id: "sib-chuquisaca",
     name: "S.I.B. Chuquisaca",
-    category: "Ecosistema & Comunidad",
     logo: sibLogo,
     logoTreatment: "light-stage",
     masonrySize: "regular",
@@ -274,7 +205,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "delve",
     name: "Delve",
-    category: "Tecnología & Software",
     logo: delveLogo,
     logoTreatment: "monochrome-dark",
     masonrySize: "compact",
@@ -284,18 +214,15 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "jala-university",
     name: "Jala University",
-    category: "Educación & Talento",
     logo: jalauLogo,
     logoTreatment: "light-stage",
     imgScaleClass: "scale-115",
     masonrySize: "featured",
     note: "Formación universitaria especializada en ingeniería de software.",
-    featuredInLanding: true,
   },
   {
     id: "ismo",
     name: "ISMO",
-    category: "Industria & Servicios",
     logo: ismoLogo,
     logoTreatment: "brand-tile",
     masonrySize: "regular",
@@ -304,7 +231,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "education-usa",
     name: "EducationUSA Bolivia",
-    category: "Educación & Talento",
     logo: educationUsaLogo,
     logoTreatment: "light-stage",
     masonrySize: "compact",
@@ -314,19 +240,16 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "cba-sucre",
     name: "CBA Sucre",
-    category: "Educación & Talento",
     logo: cbaLogo,
     logoTreatment: "brand-tile",
     stageBgClass: "bg-[#f6f6f6]",
     masonrySize: "featured",
     note: "Centro Boliviano Americano · Educación, cultura e intercambio.",
     url: "https://www.facebook.com/CBAFanPage/",
-    featuredInLanding: true,
   },
   {
     id: "itera",
     name: "iTera Soluciones Digitales",
-    category: "Tecnología & Software",
     logo: iteraLogo,
     logoTreatment: "dark-stage",
     imgScaleClass: "scale-135",
@@ -337,7 +260,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "sistema-emprendedor",
     name: "Sistema Emprendedor Sucre",
-    category: "Ecosistema & Comunidad",
     logo: sistemaEmprendedorLogo,
     logoTreatment: "light-stage",
     masonrySize: "compact",
@@ -347,7 +269,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "facultad-economia-usfx",
     name: "Facultad de Ciencias Económicas y Empresariales (USFX)",
-    category: "Educación & Talento",
     logo: facultadEconomiaLogo,
     logoTreatment: "adaptive",
     masonrySize: "featured",
@@ -357,7 +278,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "unosquare",
     name: "Unosquare",
-    category: "Tecnología & Software",
     logo: unosquareLogo,
     logoTreatment: "brand-tile",
     masonrySize: "regular",
@@ -367,7 +287,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "cisich",
     name: "CISICH",
-    category: "Ecosistema & Comunidad",
     logo: cisichLogo,
     logoTreatment: "light-stage",
     masonrySize: "regular",
@@ -376,7 +295,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "sarita-sport",
     name: "Sarita Sport",
-    category: "Industria & Servicios",
     logo: saritaSportLogo,
     logoTreatment: "light-stage",
     masonrySize: "compact",
@@ -385,7 +303,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "magisterio-rural",
     name: "Cooperativa Magisterio Rural",
-    category: "Industria & Servicios",
     logo: magisterioRuralLogo,
     logoTreatment: "brand-tile",
     masonrySize: "featured",
@@ -395,7 +312,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "it-group",
     name: "ITGroup Systems",
-    category: "Tecnología & Software",
     logo: itGroupLogo,
     logoTreatment: "light-stage",
     masonrySize: "regular",
@@ -405,7 +321,6 @@ export const SPONSORS: SponsorItem[] = [
   {
     id: "xyz",
     name: "XYZ Sonido e Iluminación",
-    category: "Industria & Servicios",
     logo: xyzLogo,
     logoTreatment: "brand-tile",
     stageBgClass: "bg-[#020329]",
@@ -415,49 +330,10 @@ export const SPONSORS: SponsorItem[] = [
   },
 ]
 
-export const FEATURED_SPONSORS = SPONSORS.filter(sponsor => sponsor.featuredInLanding)
-
 export const INSTITUTIONAL_CONTACT = {
   email: "gdgsucre@gmail.com",
   emailHref:
     "mailto:gdgsucre@gmail.com?subject=%5BSponsor%20GDG%20Sucre%5D%20Consulta%20de%20patrocinio",
-  websiteLabel: "gdgsucre.com",
-  websiteUrl: "https://gdgsucre.com",
-  calendarLabel: "calendario.gdgsucre.com",
-  calendarUrl: "https://calendario.gdgsucre.com",
-  handle: "@gdg.sucre",
-  socials: [
-    {
-      name: "LinkedIn",
-      href: "https://www.linkedin.com/company/gdgsucre/",
-      handle: "company/gdgsucre",
-    },
-    {
-      name: "Instagram",
-      href: "https://www.instagram.com/gdg.sucre/",
-      handle: "@gdg.sucre",
-    },
-    {
-      name: "Facebook",
-      href: "https://www.facebook.com/gdgsucre",
-      handle: "/gdgsucre",
-    },
-    {
-      name: "TikTok",
-      href: "https://www.tiktok.com/@gdgsucre",
-      handle: "@gdgsucre",
-    },
-    {
-      name: "X (Twitter)",
-      href: "https://twitter.com/gdg_sucre",
-      handle: "@gdg_sucre",
-    },
-    {
-      name: "YouTube",
-      href: "https://www.youtube.com/@gdgsucre",
-      handle: "@gdgsucre",
-    },
-  ],
 } as const
 
 export const ANNUAL_MILESTONES = [
@@ -470,14 +346,14 @@ export const ANNUAL_MILESTONES = [
   },
   {
     title: "Google I/O Extended",
-    metric: "219+ asistentes · 350 inscritos",
+    metric: "219+ asistentes",
     accentColorClass: "bg-red-500",
     description:
       "Novedades oficiales de Google con charlas técnicas y +951 reproducciones en transmisión online.",
   },
   {
     title: "DevFest Sucre",
-    metric: "+200 asistentes por edición",
+    metric: "+200 asistentes",
     accentColorClass: "bg-yellow-600",
     description:
       "Nuestro encuentro tecnológico anual insignia con speakers locales, nacionales e internacionales.",
@@ -491,35 +367,26 @@ export const ANNUAL_MILESTONES = [
   },
 ] as const
 
-export const TECH_TOPICS = [
-  "IA y Gemini",
-  "Google Cloud",
-  "Android y Flutter",
-  "Firebase",
-  "Desarrollo Web",
-  "UX / UI",
-] as const
-
 export const REACH_METRICS = [
   {
     value: "386+",
     label: "Asistentes presenciales en eventos insignia",
-    accentClass: "text-blue-600 dark:text-io-accent",
+    accentClass: "text-blue-600 dark:text-blue-halftone",
   },
   {
     value: "31.200+",
     label: "Personas alcanzadas en campañas digitales",
-    accentClass: "text-green-700 dark:text-io-green-light",
+    accentClass: "text-green-700 dark:text-green-halftone",
   },
   {
     value: "71.724+",
     label: "Visualizaciones totales en redes sociales",
-    accentClass: "text-yellow-700 dark:text-io-yellow",
+    accentClass: "text-yellow-700 dark:text-yellow-halftone",
   },
   {
     value: "951+",
     label: "Reproducciones online en transmisiones técnicas",
-    accentClass: "text-red-600 dark:text-red-400",
+    accentClass: "text-red-600 dark:text-red-halftone",
   },
 ] as const
 
@@ -528,29 +395,25 @@ export const STRATEGIC_PILLARS = [
     title: "Visibilidad de marca",
     description:
       "Presencia destacada en campañas digitales, sitio web oficial, credenciales y material gráfico de cada actividad.",
-    borderAccentClass: "border-t-blue-500",
-    tag: "01 // ALCANCE",
+    accentBarClass: "bg-blue-500",
   },
   {
     title: "Acceso a talento tech",
     description:
       "Conexión directa con desarrolladores, diseñadores y estudiantes universitarios para pasantías, mentoría y reclutamiento.",
-    borderAccentClass: "border-t-green-500",
-    tag: "02 // TALENTO",
+    accentBarClass: "bg-green-500",
   },
   {
     title: "Posicionamiento en innovación",
     description:
       "Asocia a tu empresa o institución con el aprendizaje abierto, la tecnología actual y el desarrollo regional en Bolivia.",
-    borderAccentClass: "border-t-yellow-600",
-    tag: "03 // MARCA",
+    accentBarClass: "bg-yellow-600",
   },
   {
     title: "Impacto real en la comunidad",
     description:
       "Tu aporte sostiene el acceso gratuito: permite financiar auditorios, equipamiento, refrigerios y talleres abiertos.",
-    borderAccentClass: "border-t-red-500",
-    tag: "04 // IMPACTO",
+    accentBarClass: "bg-red-500",
   },
 ] as const
 
@@ -587,34 +450,20 @@ export const CONTRIBUTION_MODALITIES = [
     title: "Aporte económico",
     description:
       "Respaldo directo para cubrir auditorios, refrigerios, materiales, acreditación y logística operativa de nuestros encuentros.",
-    topBorderClass: "border-t-blue-500",
-    pillClass: "bg-blue-pastel text-black dark:bg-blue-500/20 dark:text-io-accent",
+    pillClass: "bg-blue-pastel text-black",
   },
   {
     number: "02",
     title: "Aporte en especie",
     description:
       "Contribución mediante refrigerios, espacios físicos, equipamiento, conectividad, souvenirs, licencias o premios para asistentes.",
-    topBorderClass: "border-t-yellow-600",
-    pillClass: "bg-yellow-pastel text-black dark:bg-yellow-600/20 dark:text-io-yellow",
+    pillClass: "bg-yellow-pastel text-black",
   },
   {
     number: "03",
     title: "Oportunidades",
     description:
       "Becas de formación, cursos, certificaciones, mentorías técnicas o convocatorias de pasantías para miembros activos.",
-    topBorderClass: "border-t-green-500",
-    pillClass: "bg-green-pastel text-black dark:bg-green-500/20 dark:text-io-green-light",
+    pillClass: "bg-green-pastel text-black",
   },
-] as const
-
-export const BRAND_DELIVERABLES = [
-  "Logo en piezas gráficas, sitio web y plataformas oficiales de eventos",
-  "Menciones en Instagram, TikTok, Facebook y LinkedIn",
-  "Agradecimiento en escenario durante cada jornada",
-  "Espacio para banner, stand o material promocional en sede",
-  "Reporte de alcance e impacto posterior al evento",
-  "Presencia en meetups y eventos previos (Road to DevFest)",
-  "Material de tu marca en los kits para asistentes",
-  "Fotografías y videos oficiales del evento para tus canales",
 ] as const

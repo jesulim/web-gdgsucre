@@ -2,21 +2,20 @@
 import { Image } from "astro:assets"
 import ArrowOutward from "@/assets/icons/arrow_outward.svg"
 import SponsorLogo from "@/components/sponsors/SponsorLogo.astro"
-import { SPONSOR_CATEGORY_META, type SponsorItem } from "@/lib/data/sponsors"
+import type { SponsorItem } from "@/lib/data/sponsors"
 
 interface Props {
   sponsor: SponsorItem
 }
 
 const { sponsor } = Astro.props
-const meta = SPONSOR_CATEGORY_META[sponsor.category]
 const isFeatured = sponsor.masonrySize === "featured"
 const isCompact = sponsor.masonrySize === "compact"
 
 const cardPaddingClass = isFeatured
   ? "p-5 sm:p-6 gap-4"
   : isCompact
-    ? "p-3.5 sm:p-4 gap-3"
+    ? "p-4 gap-3"
     : "p-4 sm:p-5 gap-3.5"
 
 const stageClass = isFeatured
@@ -34,21 +33,11 @@ const imgClass = isFeatured
 
 <article
   data-sponsor-card
-  data-category={sponsor.category}
   class:list={[
-    "sponsors-masonry-item group relative flex flex-col justify-between rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#18191e] overflow-clip transition-all duration-200 hover:-translate-y-1 hover:shadow-lg dark:hover:border-white/25",
+    "sponsors-masonry-item group relative flex flex-col justify-between border-2 border-off-white bg-white dark:bg-[#232323] overflow-clip transition-colors duration-200 has-[.sponsor-card-link]:hover:border-blue-500",
     cardPaddingClass,
   ]}
 >
-  {
-    isFeatured && (
-      <span
-        class:list={["absolute inset-x-0 top-0 h-1", meta.accentBarClass]}
-        aria-hidden="true"
-      />
-    )
-  }
-
   <SponsorLogo
     sponsor={sponsor}
     decorative={true}
@@ -58,7 +47,7 @@ const imgClass = isFeatured
 
   <div class="flex flex-col gap-2">
     <div class="flex items-start justify-between gap-2">
-      <h3 class:list={["font-semibold leading-snug text-balance", isFeatured ? "text-lg" : "text-base"]}>
+      <h3 class:list={["font-medium leading-snug text-balance", isFeatured ? "text-lg" : "text-base"]}>
         {
           sponsor.url ? (
             <a
@@ -80,7 +69,7 @@ const imgClass = isFeatured
         sponsor.url && (
           <ArrowOutward
             aria-hidden="true"
-            class="size-4 shrink-0 mt-1 fill-current text-black/65 dark:text-io-text-muted group-hover:text-blue-700 dark:group-hover:text-io-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+            class="size-4 shrink-0 mt-1 fill-current opacity-70 group-hover:opacity-100 group-hover:text-blue-600 dark:group-hover:text-blue-halftone group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
           />
         )
       }
@@ -88,37 +77,25 @@ const imgClass = isFeatured
 
     {
       !isCompact && (
-        <p class="text-xs sm:text-sm leading-relaxed text-black/75 dark:text-io-text-secondary text-pretty">
-          {sponsor.note}
-        </p>
+        <p class="text-sm leading-relaxed opacity-85 text-pretty">{sponsor.note}</p>
       )
     }
 
-    <div class="flex items-center justify-between gap-2 pt-1">
-      <span
-        class:list={[
-          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-monospace text-xs leading-tight",
-          meta.badgeClass,
-        ]}
-      >
-        <span class:list={["size-1.5 rounded-full shrink-0", meta.dotClass]} aria-hidden="true" />
-        <span>{sponsor.category}</span>
-      </span>
-
-      {
-        sponsor.emblem && (
-          <span class="inline-flex items-center justify-center rounded-lg bg-blue-500/8 dark:bg-blue-500/15 p-1.5 shrink-0">
+    {
+      sponsor.emblem && (
+        <div class="pt-1 flex justify-end">
+          <span class="inline-flex items-center justify-center rounded-sm border border-off-white p-1 shrink-0">
             <Image
               src={sponsor.emblem}
               alt=""
               loading="lazy"
               decoding="async"
-              class="size-5 object-contain"
+              class="size-5 object-contain dark:invert"
             />
           </span>
-        )
-      }
-    </div>
+        </div>
+      )
+    }
   </div>
 </article>
 
