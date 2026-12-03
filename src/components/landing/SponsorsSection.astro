@@ -45,13 +45,13 @@ const markerSponsors = SPONSORS.slice(0, -3)
             role="group"
             aria-roledescription="slide"
             aria-label={`${index + 1} de ${SPONSORS.length}: ${sponsor.name}`}
-            class="sponsor-carousel-slide shrink-0 flex items-center justify-center p-4 sm:p-6 border-r-2 border-off-white min-h-32 sm:min-h-36"
+            class="sponsor-carousel-slide shrink-0 flex items-center justify-center p-4 sm:p-6 min-h-36 sm:min-h-40"
           >
             <SponsorLogo
               sponsor={sponsor}
               loading={index < 4 ? "eager" : "lazy"}
-              stageClass="h-22 sm:h-24 p-2.5 sm:p-3"
-              imgClass="max-h-14 sm:max-h-16 w-auto max-w-full"
+              stageClass="h-28 sm:h-32 p-2.5 sm:p-3"
+              imgClass="h-full w-auto max-w-36 sm:max-w-44"
             />
           </div>
         ))
