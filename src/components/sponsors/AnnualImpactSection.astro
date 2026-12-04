@@ -1,31 +1,55 @@
 ---
 import SponsorSectionIntro from "@/components/sponsors/SponsorSectionIntro.astro"
-import { ANNUAL_MILESTONES } from "@/lib/data/sponsors"
+
+const ANNUAL_MILESTONES = [
+  {
+    metric: "117+ asistentes",
+    title: "Build with AI",
+    accentColorClass: "bg-blue-500",
+    description: "Hackathon que impulsa la creación de soluciones usando Inteligencia Artificial.",
+  },
+  {
+    metric: "219+ asistentes",
+    title: "Google I/O Extended",
+    accentColorClass: "bg-green-500",
+    description: "Exploramos las novedades oficiales de Google mediante charlas y talleres.",
+  },
+  {
+    metric: "138+ asistentes",
+    title: "DevFest Sucre",
+    accentColorClass: "bg-yellow-600",
+    description: "Nuestro encuentro insignia con speakers nacionales e internacionales.",
+  },
+  {
+    metric: "15+ eventos",
+    title: "Calendario de eventos",
+    accentColorClass: "bg-red-500",
+    description: `Difusión de eventos locales en <a href='calendario.gdgsucre.com'
+      class="underline hover:text-red-500 transition-colors">calendario.gdgsucre.com</a>.`,
+  },
+]
 ---
 
-<section id="impacto" class="flex flex-col gap-6 pt-8 border-b-2 border-off-white">
+<section id="impacto" class="flex flex-col gap-6 pt-8">
   <SponsorSectionIntro
     eyebrow="Comunidad activa"
     accentClass="bg-yellow-500"
-    title="Eventos insignia y encuentros durante todo el año"
-    description="GDG Sucre impulsa una agenda continua de talleres, charlas y conferencias abiertas durante todo el año, conectando estudiantes, profesionales y empresas del ecosistema tech local."
+    title="Eventos insignia cada año"
+    description="GDG Sucre impulsa una agenda continua que conecta estudiantes, profesionales y empresas del ecosistema tecnológico local."
   />
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t-2 border-off-white bg-off-white gap-0.5">
-    {
-      ANNUAL_MILESTONES.map(item => (
-        <article class="bg-white dark:bg-[#232323] p-4 sm:p-6 flex flex-col justify-between gap-4 forced-colors:border forced-colors:border-[CanvasText]">
-          <div class="flex flex-col gap-2">
-            <div class="flex items-center gap-2">
-              <span class:list={["w-3 h-1 shrink-0", item.accentColorClass]} aria-hidden="true" />
-              <span class="font-monospace text-xs uppercase opacity-80">{item.metric}</span>
-            </div>
-            <h3 class="text-xl font-medium text-balance">{item.title}</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t-2 border-l-2 *:border-r-2 *:border-b-2 *:border-off-white border-off-white">
+    {ANNUAL_MILESTONES.map(item => (
+      <article class="p-4 flex flex-col gap-2">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center gap-2">
+            <span class:list={["size-2 shrink-0", item.accentColorClass]} aria-hidden="true" />
+            <span class="font-monospace text-xs uppercase opacity-80">{item.metric}</span>
           </div>
-          <p class="text-sm leading-relaxed opacity-90 text-pretty">{item.description}</p>
-        </article>
-      ))
-    }
+          <h3 class="text-xl font-medium text-balance">{item.title}</h3>
+        </div>
+        <p class="text-base leading-snug opacity-90 text-pretty" set:html={item.description} />
+      </article>
+    ))}
   </div>
-
 </section>

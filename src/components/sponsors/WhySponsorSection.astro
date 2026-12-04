@@ -1,95 +1,84 @@
 ---
+import { Eye, Globe, Handshake, UserRoundGroup } from "lucide-react"
+
 import SponsorSectionIntro from "@/components/sponsors/SponsorSectionIntro.astro"
-import { AUDIENCE_SEGMENTS, REACH_METRICS, STRATEGIC_PILLARS } from "@/lib/data/sponsors"
+import { AUDIENCE } from "@/lib/data/sponsors"
+
+const BENEFITS = [
+  {
+    icon: Eye,
+    iconClass: "text-red-500",
+    title: "Visibilidad",
+    description: "Presencia en campañas digitales y sitio web oficial.",
+  },
+  {
+    icon: Handshake,
+    iconClass: "text-green-500",
+    title: "Networking",
+    description: "Conexión directa con desarrolladores, diseñadores y estudiantes.",
+  },
+  {
+    icon: Globe,
+    iconClass: "text-yellow-600",
+    title: "Posicionamiento",
+    description: "Asocia a tu organización con el desarrollo tecnológico de la región.",
+  },
+  {
+    icon: UserRoundGroup,
+    iconClass: "text-blue-500",
+    title: "Impacto",
+    description: "Tu aporte permite financiar espacios de aprendizaje y colaboración.",
+  },
+]
 ---
 
-<section id="por-que-sumarte" class="flex flex-col gap-6 pt-8 border-b-2 border-off-white">
+<section id="por-que-sumarte" class="flex flex-col gap-4 pt-8">
   <SponsorSectionIntro
-    eyebrow="Por qué sumarte"
+    eyebrow="¿Por qué sumarte?"
     accentClass="bg-green-500"
-    title="Visibilidad estratégica con impacto real en el talento regional"
-    description="Auspiciar a GDG Sucre posiciona tu organización ante una audiencia técnica activa y financia espacios gratuitos para que más personas aprendan y construyan tecnología."
+    title="Beneficios"
+    description="Auspiciar a GDG Sucre posiciona tu organización ante una audiencia técnica e impulsa espacios para construir con tecnología."
   />
 
-  <div class="grid grid-cols-1 md:grid-cols-2 border-t-2 border-off-white bg-off-white gap-0.5">
-    {
-      STRATEGIC_PILLARS.map(pillar => (
-        <article class="bg-white dark:bg-[#232323] p-4 sm:p-8 flex flex-col gap-3 forced-colors:border forced-colors:border-[CanvasText]">
+  <div class="grid grid-cols-1 md:grid-cols-3 border-t-2 border-off-white">
+    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 *:border-r-2 *:border-b-2 *:border-off-white">
+      {BENEFITS.map(benefit => (
+        <article class="p-4 sm:p-8 flex flex-col gap-3">
           <div class="flex items-center gap-2">
-            <span class:list={["w-3 h-1 shrink-0", pillar.accentBarClass]} aria-hidden="true" />
-            <h3 class="font-monospace text-sm sm:text-base font-medium uppercase text-balance">
-              {pillar.title}
+            <benefit.icon size={18} className={benefit.iconClass} />
+            <h3 class="font-monospace text-sm sm:text-base font-medium uppercase">
+              {benefit.title}
             </h3>
           </div>
-          <p class="text-base leading-relaxed opacity-90 text-pretty">{pillar.description}</p>
+
+          <p class="text-base leading-snug opacity-90 text-pretty">{benefit.description}</p>
         </article>
-      ))
-    }
-  </div>
-
-  <div class="grid grid-cols-1 lg:grid-cols-2 border-t-2 border-off-white bg-off-white gap-0.5">
-    <div
-      class="bg-white dark:bg-[#232323] p-4 sm:p-8 flex flex-col justify-between gap-6 forced-colors:border forced-colors:border-[CanvasText]"
-    >
-      <div class="flex flex-col gap-1">
-        <h3 class="text-2xl font-medium text-balance">Presencia digital y presencial</h3>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 border-2 border-off-white bg-off-white gap-0.5">
-        {
-          REACH_METRICS.map(metric => (
-            <div class="bg-white dark:bg-[#232323] p-4 flex flex-col gap-1 forced-colors:border forced-colors:border-[CanvasText]">
-              <span class:list={["text-3xl font-medium tabular-nums", metric.accentClass]}>
-                {metric.value}
-              </span>
-              <span class="text-sm opacity-90 text-pretty">{metric.label}</span>
-            </div>
-          ))
-        }
-      </div>
-
-      <p class="font-monospace text-xs uppercase opacity-80 border-t-2 border-off-white pt-4">
-        +28 organizadores voluntarios activos impulsando la comunidad en Sucre
-      </p>
+      ))}
     </div>
 
-    <div
-      class="bg-white dark:bg-[#232323] p-4 sm:p-8 flex flex-col justify-between gap-6 forced-colors:border forced-colors:border-[CanvasText]"
-    >
-      <div class="flex flex-col gap-1">
-        <h3 class="text-2xl font-medium text-balance">¿A quién llega tu marca?</h3>
-        <p class="text-sm opacity-90 text-pretty">
-          Una combinación sólida de futuros profesionales tech, desarrolladores activos y
-          emprendedores de la región.
-        </p>
-      </div>
+    <div class="flex flex-col gap-4 p-4 border-b-2 border-off-white">
+      <h3 class="font-monospace text-sm sm:text-base font-medium uppercase">Nuestro público</h3>
 
       <ul role="list" class="flex flex-col gap-4">
-        {
-          AUDIENCE_SEGMENTS.map(segment => (
-            <li class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2 text-sm font-medium">
-                <span class="flex items-center gap-2">
-                  <span
-                    class:list={["w-3 h-1 shrink-0", segment.dotClass]}
-                    aria-hidden="true"
-                  />
-                  <span>{segment.label}</span>
-                </span>
-                <span class="font-monospace font-medium tabular-nums">{segment.percentage}%</span>
-              </div>
+        {AUDIENCE.map(segment => (
+          <li class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-base">
+              <span>{segment.label}</span>
+              <span class="font-monospace font-medium">
+                {String(segment.percentage).padStart(2, "0")}%
+              </span>
+            </div>
+            <div
+              class="h-3 w-full rounded-sm border border-black/25 dark:border-off-white/60 bg-black/5 dark:bg-white/10 overflow-clip forced-colors:border-[CanvasText]"
+              aria-hidden="true"
+            >
               <div
-                class="h-3 w-full rounded-sm border border-black/25 dark:border-off-white/60 bg-black/5 dark:bg-white/10 overflow-clip forced-colors:border-[CanvasText]"
-                aria-hidden="true"
-              >
-                <div
-                  class:list={["h-full forced-colors:bg-[Highlight]", segment.barColorClass]}
-                  style={`width: ${segment.percentage}%`}
-                />
-              </div>
-            </li>
-          ))
-        }
+                class:list={["h-full forced-colors:bg-[Highlight]", segment.barColorClass]}
+                style={`width: ${segment.percentage}%`}
+              />
+            </div>
+          </li>
+        ))}
       </ul>
     </div>
   </div>

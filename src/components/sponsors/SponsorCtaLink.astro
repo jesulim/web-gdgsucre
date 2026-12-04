@@ -2,22 +2,20 @@
 import ArrowOutward from "@/assets/icons/arrow_outward.svg"
 
 interface Props {
-  href: string
-  label: string
   class?: string
 }
 
-const { href, label, class: className = "" } = Astro.props
+const { class: className = "" } = Astro.props
 ---
 
 <a
-  href={href}
+  href="mailto:gdgsucre@gmail.com?subject=%5BSponsor%20GDG%20Sucre%5D%20Consulta%20de%20patrocinio"
   class:list={[
-    "group w-full sm:w-auto flex items-center justify-between gap-4 bg-blue-500 text-black p-4 rounded-sm uppercase font-monospace font-light hover:bg-green-500 transition-colors",
+    "group w-full sm:w-auto flex items-center justify-between gap-4 bg-yellow-500 text-black p-4 rounded-sm uppercase font-monospace font-light hover:bg-green-500 transition-colors",
     className,
   ]}
 >
-  <span>{label}</span>
+  <span>Contáctanos</span>
   <ArrowOutward
     aria-hidden="true"
     class="size-5 fill-current shrink-0 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform ease-in-out"

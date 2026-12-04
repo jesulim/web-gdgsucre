@@ -1,7 +1,6 @@
 ---
 import ArrowOutward from "@/assets/icons/arrow_outward.svg"
 import UserSignIn from "@/assets/icons/social/user-round-plus.svg"
-import GDGSucre from "@/assets/logos/GDGSucreLogo.svg"
 import { ModeToggle } from "@/components/ModeToggle"
 
 import LoggedInMenu from "./LoggedInMenu.astro"
@@ -10,8 +9,8 @@ const navLinks = [
   { name: "¿Quiénes somos?", href: "/#about" },
   { name: "¿Por qué unirte?", href: "/#info" },
   { name: "Destacados", href: "/#featured" },
-  { name: "Eventos pasados", href: "/eventos", external: true },
   { name: "Sponsors", href: "/sponsors", external: true },
+  { name: "Eventos pasados", href: "/eventos", external: true },
 ]
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/"
@@ -25,10 +24,10 @@ const accessToken = Astro.cookies.has("sb-access-token")
   <a
     id="logo"
     href="/#"
-    class="pr-3 md:pr-4 h-full flex items-center gap-3 md:gap-4 text-xl md:border-r-2 border-off-white shrink-0"
+    class="pr-2 md:pr-4 h-full flex items-center gap-2 text-xl md:border-r-2 border-off-white shrink-0"
   >
-    <GDGSucre class="h-full" />
-    <span class="hidden lg:block whitespace-nowrap"> Google Developer Group Sucre </span>
+    <img src="./favicon.svg" width="44" fetchpriority="high" />
+    <span class="hidden lg:block whitespace-nowrap"> Google Developer Group Sucre</span>
     <span class="lg:hidden whitespace-nowrap"> GDG Sucre </span>
   </a>
 
@@ -37,82 +36,78 @@ const accessToken = Astro.cookies.has("sb-access-token")
     aria-label="Navegación principal"
     class="hidden absolute top-full left-0 w-full bg-white dark:bg-black border-y-2 border-off-white md:h-full md:static md:flex md:items-center md:w-fit md:ml-auto md:border-0 md:border-l-2"
   >
-    <ul
-      class="flex flex-col py-4 gap-4 md:p-0 md:gap-0 md:flex-row md:h-full md:items-center uppercase font-light"
-    >
-      {
-        navLinks.map(link => {
-          const isCurrent = link.external && currentPath === link.href
-          return (
-            <li class:list={["pl-4 md:pl-3 lg:pl-4 md:pr-1", !link.external && "md:hidden"]}>
-              <a
-                href={link.href}
-                aria-current={isCurrent ? "page" : undefined}
-                class:list={[
-                  "flex items-center gap-2 lg:gap-3 hover:underline font-monospace whitespace-nowrap",
-                  isCurrent && "underline decoration-2 underline-offset-4",
-                ]}
-              >
-                {link.name}
-                {link.external && (
-                  <ArrowOutward class="size-5 shrink-0 fill-current" aria-hidden="true" />
-                )}
-              </a>
-            </li>
-          )
-        })
-      }
-
-      <hr class="border border-off-white md:hidden" />
-
-      {
-        accessToken ? (
-          <LoggedInMenu server:defer>
-            <li
-              class="hidden md:block h-full w-23.5 border-l-2 border-off-white md:ml-2"
-              slot="fallback"
-              aria-hidden="true"
-            />
-          </LoggedInMenu>
-        ) : (
-          <li class="pl-4 md:pl-3 lg:pl-4 mx-auto h-full flex items-center border-off-white md:ml-2 md:border-l-2">
+    <ul class="flex flex-col py-4 gap-4 md:p-0 md:gap-0 md:flex-row md:h-full md:items-center uppercase font-light">
+      {navLinks.map(link => {
+        const isCurrent = link.external && currentPath === link.href
+        return (
+          <li class:list={["pl-4 md:pl-3 lg:pl-4 md:pr-1", !link.external && "md:hidden"]}>
             <a
-              href="/api/auth/signin"
-              class="flex items-center gap-2.5 lg:gap-3 font-monospace font-light uppercase hover:underline whitespace-nowrap"
-              aria-label="Iniciar sesión"
+              href={link.href}
+              aria-current={isCurrent ? "page" : undefined}
+              class:list={[
+                "flex items-center gap-2 lg:gap-3 hover:underline font-monospace whitespace-nowrap",
+                isCurrent && "underline decoration-2 underline-offset-4",
+              ]}
             >
-              Iniciar Sesión
-              <UserSignIn class="size-5 shrink-0" aria-hidden="true" />
+              {link.name}
+              {link.external && (
+                <ArrowOutward class="size-5 shrink-0 fill-current" aria-hidden="true" />
+              )}
             </a>
           </li>
         )
-      }
+      })}
+
+      <hr class="border border-off-white md:hidden" />
+
+      {accessToken ? (
+        <LoggedInMenu server:defer>
+          <li
+            class="hidden md:block h-full w-23.5 border-l-2 border-off-white md:ml-2"
+            slot="fallback"
+            aria-hidden="true"
+          />
+        </LoggedInMenu>
+      ) : (
+        <li class="pl-4 md:pl-3 lg:pl-4 mx-auto h-full flex items-center border-off-white md:ml-2 md:border-l-2">
+          <a
+            href="/api/auth/signin"
+            class="flex items-center gap-2.5 lg:gap-3 font-monospace font-light uppercase hover:underline whitespace-nowrap"
+            aria-label="Iniciar sesión"
+          >
+            Iniciar Sesión
+            <UserSignIn class="size-5 shrink-0" aria-hidden="true" />
+          </a>
+        </li>
+      )}
     </ul>
   </nav>
 
-  <div class="flex items-center gap-3 pl-3 lg:pl-4 shrink-0">
-  <ModeToggle client:load />
-  <button
-    type="button"
-    id="menu-toggle"
-    class="rounded md:hidden"
-    aria-label="Abrir menú"
-    aria-expanded="false"
-    aria-controls="mobile-menu"
-  >
-    <svg
-      class="size-6 stroke-black dark:stroke-white"
-      fill="none"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
+  <div class="flex items-center gap-4 shrink-0">
+    <ModeToggle client:load />
+
+    <button
+      type="button"
+      id="menu-toggle"
+      class="rounded md:hidden"
+      aria-label="Abrir menú"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
     >
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M4 6h16M4 12h16M4 18h16"></path>
-    </svg>
-  </button>
+      <svg
+        class="size-6 stroke-black dark:stroke-white"
+        fill="none"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M4 6h16M4 12h16M4 18h16"
+        ></path>
+      </svg>
+    </button>
   </div>
 </header>
 

@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets"
 import ArrowOutward from "@/assets/icons/arrow_outward.svg"
 import SponsorLogo from "@/components/sponsors/SponsorLogo.astro"
 import type { SponsorItem } from "@/lib/data/sponsors"
@@ -9,99 +8,43 @@ interface Props {
 }
 
 const { sponsor } = Astro.props
-const isFeatured = sponsor.masonrySize === "featured"
-const isCompact = sponsor.masonrySize === "compact"
-
-const cardPaddingClass = isFeatured
-  ? "p-5 sm:p-6 gap-4"
-  : isCompact
-    ? "p-4 gap-3"
-    : "p-4 sm:p-5 gap-3.5"
-
-const stageClass = isFeatured
-  ? "min-h-40 sm:min-h-44 p-5"
-  : isCompact
-    ? "min-h-24 p-3"
-    : "min-h-32 p-4"
-
-const imgClass = isFeatured
-  ? "max-h-24 sm:max-h-28 w-auto max-w-full"
-  : isCompact
-    ? "max-h-14 w-auto max-w-full"
-    : "max-h-20 w-auto max-w-full"
 ---
 
-<article
+<a
+  target="_blank"
+  rel="noopener noreferrer"
+  href={sponsor.url}
   data-sponsor-card
   class:list={[
-    "sponsors-masonry-item group relative flex flex-col justify-between border-2 border-off-white bg-white dark:bg-[#232323] overflow-clip transition-colors duration-200 has-[.sponsor-card-link]:hover:border-blue-500",
-    cardPaddingClass,
+    "sponsors-masonry-item group relative flex flex-col border-2 border-off-white overflow-clip transition-colors duration-300",
+    sponsor.url && "hover:border-blue-500",
   ]}
 >
   <SponsorLogo
     sponsor={sponsor}
     decorative={true}
-    stageClass={`${stageClass} group-hover:scale-[1.01]`}
-    imgClass={imgClass}
+    stageClass="group-hover:scale-105 transition-all"
+    imgClass="p-4 max-h-48"
   />
-
-  <div class="flex flex-col gap-2">
+  <div class="flex flex-col gap-2 p-2 sm:p-4">
     <div class="flex items-start justify-between gap-2">
-      <h3 class:list={["font-medium leading-snug text-balance", isFeatured ? "text-lg" : "text-base"]}>
-        {
-          sponsor.url ? (
-            <a
-              href={sponsor.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="sponsor-card-link after:absolute after:inset-0 focus-visible:outline-none hover:underline"
-            >
-              {sponsor.name}
-              <span class="sr-only"> (sitio externo, abre en una nueva pestaña)</span>
-            </a>
-          ) : (
-            sponsor.name
-          )
-        }
+      <h3
+        class:list={[
+          "font-medium leading-tight text-balance text-base",
+          sponsor.url && "group-hover:text-blue-500",
+        ]}
+      >
+        {sponsor.name}
       </h3>
 
-      {
-        sponsor.url && (
-          <ArrowOutward
-            aria-hidden="true"
-            class="size-4 shrink-0 mt-1 fill-current opacity-70 group-hover:opacity-100 group-hover:text-blue-600 dark:group-hover:text-blue-halftone group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
-          />
-        )
-      }
+      {sponsor.url && (
+        <ArrowOutward
+          aria-hidden="true"
+          class="size-4 shrink-0 mt-1 fill-current opacity-70 group-hover:opacity-100 group-hover:text-blue-600 dark:group-hover:text-blue-halftone group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+        />
+      )}
     </div>
 
-    {
-      !isCompact && (
-        <p class="text-sm leading-relaxed opacity-85 text-pretty">{sponsor.note}</p>
-      )
-    }
-
-    {
-      sponsor.emblem && (
-        <div class="pt-1 flex justify-end">
-          <span class="inline-flex items-center justify-center rounded-sm border border-off-white p-1 shrink-0">
-            <Image
-              src={sponsor.emblem}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              class="size-5 object-contain dark:invert"
-            />
-          </span>
-        </div>
-      )
-    }
+    <p class="text-xs sm:text-sm md:text-base leading-snug opacity-90 text-pretty">{sponsor.note}</p>
   </div>
-</article>
-
-<style>
-  .sponsors-masonry-item:has(.sponsor-card-link:focus-visible) {
-    outline: 2px solid var(--color-blue-500);
-    outline-offset: 2px;
-  }
-</style>
+</a>

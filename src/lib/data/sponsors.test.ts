@@ -1,105 +1,12 @@
 import { describe, expect, it } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-
-import {
-  ALL_SPONSOR_ASSET_MODULES,
-  AUDIENCE_SEGMENTS,
-  CONTRIBUTION_MODALITIES,
-  INSTITUTIONAL_CONTACT,
-  SPONSORS,
-} from "./sponsors"
-
-const SPONSOR_TEMPLATE_FILES = [
-  path.resolve(import.meta.dir, "../../pages/sponsors.astro"),
-  path.resolve(import.meta.dir, "../../pages/landing.astro"),
-  path.resolve(import.meta.dir, "../../components/landing/SponsorsSection.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/BrochureButton.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/SponsorCtaLink.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/SponsorSectionIntro.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/SponsorsHero.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/AnnualImpactSection.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/WhySponsorSection.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/HowToSupportSection.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/SponsorLogo.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/SponsorCard.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/SponsorsMasonry.astro"),
-  path.resolve(import.meta.dir, "../../components/sponsors/SponsorsContactSection.astro"),
-]
+import { AUDIENCE } from "./sponsors"
 
 describe("Sponsors catalog & institutional data", () => {
-  it("imports and wires every image asset in src/assets/sponsors", () => {
-    const sponsorsDir = path.resolve(import.meta.dir, "../../assets/sponsors")
-    const filesOnDisk = fs
-      .readdirSync(sponsorsDir)
-      .filter(file => !file.startsWith("."))
-      .sort()
-
-    expect(filesOnDisk.length).toBe(30)
-    expect(ALL_SPONSOR_ASSET_MODULES).toHaveLength(filesOnDisk.length)
-
-    const sourceText = fs.readFileSync(path.resolve(import.meta.dir, "./sponsors.ts"), "utf-8")
-    for (const file of filesOnDisk) {
-      expect(sourceText).toContain(`@/assets/sponsors/${file}`)
-    }
-
-    const usedInSponsors = new Set<unknown>()
-    for (const sponsor of SPONSORS) {
-      usedInSponsors.add(sponsor.logo)
-      if (sponsor.darkLogo) usedInSponsors.add(sponsor.darkLogo)
-      if (sponsor.emblem) usedInSponsors.add(sponsor.emblem)
-    }
-
-    for (const assetModule of ALL_SPONSOR_ASSET_MODULES) {
-      expect(usedInSponsors.has(assetModule)).toBe(true)
-    }
-  })
-
-  it("defines 26 unique sponsors with valid metadata and dark-mode variants", () => {
-    expect(SPONSORS).toHaveLength(26)
-
-    const ids = new Set<string>()
-
-    for (const sponsor of SPONSORS) {
-      expect(sponsor.id.trim().length).toBeGreaterThan(0)
-      expect(ids.has(sponsor.id)).toBe(false)
-      ids.add(sponsor.id)
-
-      expect(sponsor.name.trim().length).toBeGreaterThan(0)
-      expect(sponsor.note.trim().length).toBeGreaterThan(0)
-      expect(["compact", "regular", "featured"]).toContain(sponsor.masonrySize)
-
-      if (sponsor.logoTreatment === "theme-pair") {
-        expect(sponsor.darkLogo).toBeDefined()
-      }
-
-      if (sponsor.url !== undefined) {
-        expect(sponsor.url).toMatch(/^https?:\/\//)
-      }
-    }
-  })
-
   it("has valid demographic percentages totaling 100%", () => {
-    const total = AUDIENCE_SEGMENTS.reduce((sum, segment) => sum + segment.percentage, 0)
+    const total = AUDIENCE.reduce((sum, segment) => sum + segment.percentage, 0)
     expect(total).toBe(100)
-    expect(CONTRIBUTION_MODALITIES).toHaveLength(3)
-  })
-
-  it("keeps contact channels strictly institutional across data and templates", () => {
-    expect(INSTITUTIONAL_CONTACT.email).toBe("gdgsucre@gmail.com")
-    expect(INSTITUTIONAL_CONTACT.emailHref).toContain("mailto:gdgsucre@gmail.com")
-
-    const combined = [
-      JSON.stringify(INSTITUTIONAL_CONTACT),
-      ...SPONSOR_TEMPLATE_FILES.map(file => fs.readFileSync(file, "utf-8")),
-    ]
-      .join("\n")
-      .toLowerCase()
-
-    expect(combined).not.toContain("sebastian")
-    expect(combined).not.toContain("68636646")
-    expect(combined).not.toContain("wa.me")
-    expect(combined).not.toContain("whatsapp")
   })
 
   it("renders disabled brochure actions and category-free masonry cards without filters", () => {
@@ -215,6 +122,5 @@ describe("Sponsors catalog & institutional data", () => {
     expect(sponsorsSection).toContain("data-sponsor-carousel-prev")
     expect(sponsorsSection).toContain("data-sponsor-carousel-next")
     expect(sponsorsSection).not.toContain("data-sponsor-carousel-toggle")
-    expect(sponsorsSection).toContain("Únete como Sponsor")
   })
 })

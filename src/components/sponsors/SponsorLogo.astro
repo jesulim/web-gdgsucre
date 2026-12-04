@@ -35,43 +35,41 @@ const stageSurfaceClass =
 
 <div
   class:list={[
-    "flex w-full items-center justify-center rounded-xl overflow-clip transition-transform duration-300",
+    "flex w-fit items-center justify-center  overflow-clip transition-transform duration-300",
     stageSurfaceClass,
     stageClass,
   ]}
 >
-  {
-    sponsor.logoTreatment === "theme-pair" && sponsor.darkLogo ? (
-      <>
-        <Image
-          src={sponsor.logo}
-          alt={altText}
-          loading={loading}
-          decoding="async"
-          class:list={["block dark:hidden object-contain", sponsor.imgScaleClass, imgClass]}
-        />
-        <Image
-          src={sponsor.darkLogo}
-          alt={altText}
-          loading={loading}
-          decoding="async"
-          class:list={["hidden dark:block object-contain", sponsor.darkImgScaleClass, imgClass]}
-        />
-      </>
-    ) : (
+  {sponsor.logoTreatment === "theme-pair" && sponsor.darkLogo ? (
+    <>
       <Image
         src={sponsor.logo}
         alt={altText}
         loading={loading}
         decoding="async"
-        class:list={[
-          "object-contain",
-          sponsor.logoTreatment === "monochrome-dark" && "dark:invert",
-          isFullBleedBrandTile && "rounded-xl shadow-xs",
-          sponsor.imgScaleClass,
-          imgClass,
-        ]}
+        class:list={["block dark:hidden object-contain", sponsor.imgScaleClass, imgClass]}
       />
-    )
-  }
+      <Image
+        src={sponsor.darkLogo}
+        alt={altText}
+        loading={loading}
+        decoding="async"
+        class:list={["hidden dark:block object-contain", sponsor.darkImgScaleClass, imgClass]}
+      />
+    </>
+  ) : (
+    <Image
+      src={sponsor.logo}
+      alt={altText}
+      loading={loading}
+      decoding="async"
+      class:list={[
+        "object-contain",
+        sponsor.logoTreatment === "monochrome-dark" && "dark:invert",
+        isFullBleedBrandTile,
+        sponsor.imgScaleClass,
+        imgClass,
+      ]}
+    />
+  )}
 </div>
