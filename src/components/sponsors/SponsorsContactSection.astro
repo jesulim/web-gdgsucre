@@ -1,0 +1,26 @@
+---
+import ScrambledText from "@/components/landing/ScrambledText.astro"
+import BrochureButton from "@/components/sponsors/BrochureButton.astro"
+import SponsorCtaLink from "@/components/sponsors/SponsorCtaLink.astro"
+---
+
+<section id="sumate" class="p-4 flex flex-col justify-between gap-4">
+  <div class="flex gap-2 items-baseline">
+    <ScrambledText text="Súmate" />
+    <span class="w-3 h-1 bg-green-500 shrink-0" aria-hidden="true"></span>
+  </div>
+
+  <h2 class="text-3xl font-medium text-balance">Construyamos el futuro tecnológico de Sucre</h2>
+
+  <hr class="border border-off-white -mx-4" />
+
+  <p class="text-base leading-snug opacity-90 text-pretty">
+    Gracias por tu interés en apoyar nuestras actividades, escríbenos para crear una propuesta
+    juntos.
+  </p>
+
+  <div class="flex flex-col sm:flex-row gap-4 items-center">
+    <SponsorCtaLink />
+    <BrochureButton />
+  </div>
+</section>

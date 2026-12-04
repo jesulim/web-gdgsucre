@@ -1,0 +1,70 @@
+---
+import SponsorCard from "@/components/sponsors/SponsorCard.astro"
+import SponsorSectionIntro from "@/components/sponsors/SponsorSectionIntro.astro"
+import { SPONSORS } from "@/lib/data/sponsors"
+---
+
+<section id="sponsors-wall" class="flex flex-col gap-6 pt-8 pb-12 border-b-2 border-off-white">
+  <SponsorSectionIntro
+    eyebrow="¿Quiénes nos apoyan?"
+    accentClass="bg-blue-500"
+    title="Organizaciones que impulsan a GDG Sucre"
+    description={`Ya son ${SPONSORS.length} empresas, organizaciones e instituciones educativas quienes apoyan a nuestra comunidad tecnológica.`}
+  />
+
+  <div class="px-4 sm:px-8 pt-2">
+    <div class="sponsors-masonry">
+      {SPONSORS.map(sponsor => (
+        <SponsorCard sponsor={sponsor} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .sponsors-masonry {
+    columns: 2;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .sponsors-masonry {
+      columns: 2;
+      gap: 1rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .sponsors-masonry {
+      columns: 3;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sponsors-masonry {
+      columns: 4;
+    }
+  }
+
+  .sponsors-masonry > :global(.sponsors-masonry-item) {
+    display: inline-flex;
+    width: 100%;
+    break-inside: avoid;
+    margin-block-end: 1rem;
+  }
+
+  @supports (grid-template-rows: masonry) {
+    .sponsors-masonry {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-rows: masonry;
+      gap: 1rem;
+      columns: unset;
+    }
+
+    .sponsors-masonry > :global(.sponsors-masonry-item) {
+      display: flex;
+      margin-block-end: 0;
+    }
+  }
+</style>

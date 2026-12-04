@@ -72,17 +72,13 @@ const items = [
 
       <h1 class="text-3xl font-medium">Explora nuestros anteriores eventos</h1>
 
-      <div
-        class="grid border-t-2 border-l-2 *:border-r-2 *:border-b-2 *:border-off-white grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
-      >
-        {
-          items.map(item => (
-            <a href={item.href} class="p-4 sm:p-8 grid gap-4 justify-items-center">
-              <Image src={item.image} alt={item.label} width={1920} height={1080} />
-              <p class="text-lg font-medium">{item.label}</p>
-            </a>
-          ))
-        }
+      <div class="grid border-t-2 border-l-2 border-off-white *:border-r-2 *:border-b-2 *:border-off-white grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
+        {items.map(item => (
+          <a href={item.href} class="p-4 sm:p-8 grid gap-4 justify-items-center">
+            <Image src={item.image} alt={item.label} width={1920} height={1080} />
+            <p class="text-lg font-medium">{item.label}</p>
+          </a>
+        ))}
       </div>
     </div>
   </main>
