@@ -101,6 +101,19 @@ function createMockRepository(initial: Partial<MockState> = {}): {
       state.certificates.push(created)
       return created
     },
+    async findPublicCertificateById(id) {
+      const cert = state.certificates.find(item => item.id === id)
+      if (!cert) return null
+      return {
+        id: cert.id,
+        name: cert.name,
+        type: cert.type,
+        issued_at: cert.issued_at,
+        event_name: cert.event_name,
+        event_date: cert.event_date,
+        event_slug: cert.event_slug,
+      }
+    },
   }
 
   return { repo, state }

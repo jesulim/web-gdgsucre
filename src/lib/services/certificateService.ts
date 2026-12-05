@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm"
+import { certificateIdSchema } from "@/lib/validators/certificate"
 
 export type CertificateType = "attendee" | "organizer"
 
@@ -36,6 +37,16 @@ export interface CertificateDTO {
   hours: string | null
 }
 
+export interface PublicCertificateDTO {
+  id: string
+  name: string
+  type: CertificateType
+  issued_at: string
+  event_name: string
+  event_date: string | null
+  event_slug: string | null
+}
+
 export interface CreateCertificateInput {
   name: string
   type: CertificateType
@@ -53,11 +64,16 @@ export interface CertificateRepository {
     type: CertificateType
   ): Promise<CertificateDTO | null>
   createCertificate(input: CreateCertificateInput): Promise<CertificateDTO>
+  findPublicCertificateById(id: string): Promise<PublicCertificateDTO | null>
 }
 
 export type CertificateIssueResult =
   | { ok: true; certificate: CertificateDTO }
   | { ok: false; status: 403 | 404; error: string }
+
+export type CertificateVerificationResult =
+  | { ok: true; status: 200; certificate: PublicCertificateDTO }
+  | { ok: false; status: 404 }
 
 function resolveRecipientName(profile: ProfileNameRecord): string {
   const fullName = [profile.first_name, profile.last_name]
@@ -204,12 +220,43 @@ export async function createDrizzleCertificateRepository(): Promise<CertificateR
     return created
   }
 
+  async function findPublicCertificateById(id: string): Promise<PublicCertificateDTO | null> {
+    const [row] = await db
+      .select({
+        id: certificates.id,
+        name: certificates.name,
+        type: certificates.type,
+        issued_at: certificates.issuedAt,
+        event_name: events.name,
+        event_date: events.date,
+        event_slug: events.slug,
+      })
+      .from(certificates)
+      .innerJoin(events, eq(events.id, certificates.eventId))
+      .leftJoin(eventCertificateConfigs, eq(eventCertificateConfigs.eventId, events.id))
+      .where(eq(certificates.id, id))
+      .limit(1)
+
+    if (!row) return null
+
+    return {
+      id: row.id,
+      name: row.name,
+      type: row.type as CertificateType,
+      issued_at: row.issued_at,
+      event_name: row.event_name,
+      event_date: row.event_date,
+      event_slug: row.event_slug,
+    }
+  }
+
   return {
     getEventWithConfig,
     getProfile,
     hasCompletedCheckIn,
     findCertificate,
     createCertificate,
+    findPublicCertificateById,
   }
 }
 
@@ -260,4 +307,34 @@ export async function issueOrGetAttendeeCertificate(
   })
 
   return { ok: true, certificate }
+}
+
+export async function verifyCertificateById(
+  id: string,
+  repository?: Pick<CertificateRepository, "findPublicCertificateById">
+): Promise<CertificateVerificationResult> {
+  const parsed = certificateIdSchema.safeParse(id)
+  if (!parsed.success) {
+    return { ok: false, status: 404 }
+  }
+
+  const repo = repository ?? (await createDrizzleCertificateRepository())
+  const row = await repo.findPublicCertificateById(parsed.data)
+  if (!row) {
+    return { ok: false, status: 404 }
+  }
+
+  return {
+    ok: true,
+    status: 200,
+    certificate: {
+      id: row.id,
+      name: row.name,
+      type: row.type,
+      issued_at: row.issued_at,
+      event_name: row.event_name,
+      event_date: row.event_date,
+      event_slug: row.event_slug,
+    },
+  }
 }
