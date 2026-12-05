@@ -1,5 +1,55 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 
+export interface NeonProfileSyncInput {
+  id: string
+  first_name: string
+  last_name: string
+  display_name?: string | null
+  email?: string | null
+  avatar_url?: string | null
+  occupation?: string | null
+  phone_number?: string | null
+  share_data?: boolean | null
+}
+
+/** Upserts profile name and metadata fields into Neon so certificate snapshots stay current. */
+export async function syncProfileToNeon(profile: NeonProfileSyncInput): Promise<void> {
+  const [{ db }, { profiles }] = await Promise.all([import("@/db/client"), import("@/db/schema")])
+
+  const updateFields: Partial<typeof profiles.$inferInsert> = {
+    firstName: profile.first_name,
+    lastName: profile.last_name,
+    updatedAt: new Date().toISOString(),
+  }
+
+  if (profile.display_name !== undefined) updateFields.displayName = profile.display_name
+  if (profile.email !== undefined) updateFields.email = profile.email
+  if (profile.avatar_url !== undefined) updateFields.avatarUrl = profile.avatar_url
+  if (profile.occupation !== undefined) updateFields.occupation = profile.occupation
+  if (profile.phone_number !== undefined) updateFields.phoneNumber = profile.phone_number
+  if (profile.share_data !== undefined && profile.share_data !== null) {
+    updateFields.shareData = profile.share_data
+  }
+
+  await db
+    .insert(profiles)
+    .values({
+      id: profile.id,
+      firstName: profile.first_name,
+      lastName: profile.last_name,
+      displayName: profile.display_name ?? null,
+      email: profile.email ?? null,
+      avatarUrl: profile.avatar_url ?? null,
+      occupation: profile.occupation ?? null,
+      phoneNumber: profile.phone_number ?? null,
+      shareData: profile.share_data ?? false,
+    })
+    .onConflictDoUpdate({
+      target: profiles.id,
+      set: updateFields,
+    })
+}
+
 export async function getUser(supabase: SupabaseClient) {
   const {
     data: { user },
@@ -113,7 +163,8 @@ export async function createProfile(
   supabase: SupabaseClient,
   first_name: string,
   last_name: string,
-  phone_number: string
+  phone_number: string,
+  syncToNeon: (profile: NeonProfileSyncInput) => Promise<void> = syncProfileToNeon
 ) {
   const user = await getUser(supabase)
   if (!user) {
@@ -135,6 +186,20 @@ export async function createProfile(
 
   if (profileError) {
     throw new Error(`No se pudo crear el perfil: ${profileError.message}`)
+  }
+
+  const createdId = data?.[0]?.id ?? user.id
+  try {
+    await syncToNeon({
+      id: createdId,
+      first_name,
+      last_name,
+      phone_number,
+      email: user.user_metadata?.email ?? null,
+      avatar_url: user.user_metadata?.avatar_url ?? null,
+    })
+  } catch (syncError) {
+    console.error("Error syncing created profile to Neon", syncError)
   }
 
   return data
@@ -168,18 +233,20 @@ export async function updateProfile(
     avatar_url?: string | null
     share_data?: boolean | null
     display_name?: string | null
-  }
+  },
+  syncToNeon: (profile: NeonProfileSyncInput) => Promise<void> = syncProfileToNeon
 ) {
   const user = await getUser(supabase)
   if (!user) {
     throw new Error("No se pudo actualizar el perfil: No se pudo obtener el usuario")
   }
 
+  const avatarUrl = data.avatar_url || user.user_metadata.avatar_url
   const { error } = await supabase.from("profiles").upsert(
     {
       id: user.id,
       email: user.user_metadata.email,
-      avatar_url: data.avatar_url || user.user_metadata.avatar_url,
+      avatar_url: avatarUrl,
       first_name: data.first_name,
       last_name: data.last_name,
       occupation: data.occupation,
@@ -192,6 +259,22 @@ export async function updateProfile(
 
   if (error) {
     throw new Error(`No se pudo actualizar el perfil: ${error.message}`)
+  }
+
+  try {
+    await syncToNeon({
+      id: user.id,
+      first_name: data.first_name,
+      last_name: data.last_name,
+      display_name: data.display_name,
+      email: user.user_metadata?.email ?? null,
+      avatar_url: avatarUrl ?? null,
+      occupation: data.occupation,
+      phone_number: data.phone_number,
+      share_data: data.share_data,
+    })
+  } catch (syncError) {
+    console.error("Error syncing updated profile to Neon", syncError)
   }
 
   return { success: true }
@@ -209,7 +292,10 @@ export async function uploadProfileAvatar(
     .upload(filePath, file, { upsert: true, contentType: "image/webp" })
 
   if (uploadError) {
-    return { success: false, error: `Error al subir la imagen: ${uploadError.message}` }
+    return {
+      success: false,
+      error: `Error al subir la imagen: ${uploadError.message}`,
+    }
   }
 
   const { data: publicUrlData } = supabase.storage.from("assets").getPublicUrl(filePath)
@@ -221,7 +307,10 @@ export async function uploadProfileAvatar(
     .eq("id", profileId)
 
   if (updateError) {
-    return { success: false, error: `Error al actualizar el perfil: ${updateError.message}` }
+    return {
+      success: false,
+      error: `Error al actualizar el perfil: ${updateError.message}`,
+    }
   }
 
   return { success: true, avatarUrl }
