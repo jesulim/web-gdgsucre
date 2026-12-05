@@ -1,0 +1,263 @@
+import { and, eq } from "drizzle-orm"
+
+export type CertificateType = "attendee" | "organizer"
+
+export interface EventWithCertificateConfig {
+  id: number
+  name: string
+  date: string | null
+  slug: string | null
+  enabled: boolean
+  template_id: string
+  custom_title: string | null
+  hours: string | null
+}
+
+export interface ProfileNameRecord {
+  id: string
+  first_name: string
+  last_name: string
+  display_name: string | null
+}
+
+export interface CertificateDTO {
+  id: string
+  name: string
+  type: CertificateType
+  profile_id: string
+  event_id: number
+  file_url: string | null
+  issued_at: string
+  event_name: string
+  event_date: string | null
+  event_slug: string | null
+  template_id: string
+  custom_title: string | null
+  hours: string | null
+}
+
+export interface CreateCertificateInput {
+  name: string
+  type: CertificateType
+  profile_id: string
+  event_id: number
+}
+
+export interface CertificateRepository {
+  getEventWithConfig(eventId: number): Promise<EventWithCertificateConfig | null>
+  getProfile(profileId: string): Promise<ProfileNameRecord | null>
+  hasCompletedCheckIn(profileId: string, eventId: number): Promise<boolean>
+  findCertificate(
+    profileId: string,
+    eventId: number,
+    type: CertificateType
+  ): Promise<CertificateDTO | null>
+  createCertificate(input: CreateCertificateInput): Promise<CertificateDTO>
+}
+
+export type CertificateIssueResult =
+  | { ok: true; certificate: CertificateDTO }
+  | { ok: false; status: 403 | 404; error: string }
+
+function resolveRecipientName(profile: ProfileNameRecord): string {
+  const fullName = [profile.first_name, profile.last_name]
+    .map(part => part.trim())
+    .filter(Boolean)
+    .join(" ")
+
+  if (fullName) return fullName
+
+  const displayName = profile.display_name?.trim()
+  return displayName || "Participante"
+}
+
+export async function createDrizzleCertificateRepository(): Promise<CertificateRepository> {
+  const [{ db }, schema] = await Promise.all([import("@/db/client"), import("@/db/schema")])
+  const {
+    activities,
+    certificates,
+    eventCertificateConfigs,
+    events,
+    profiles,
+    registrationActivities,
+    registrations,
+  } = schema
+
+  async function getEventWithConfig(eventId: number): Promise<EventWithCertificateConfig | null> {
+    const [row] = await db
+      .select({
+        id: events.id,
+        name: events.name,
+        date: events.date,
+        slug: events.slug,
+        enabled: eventCertificateConfigs.enabled,
+        template_id: eventCertificateConfigs.templateId,
+        custom_title: eventCertificateConfigs.customTitle,
+        hours: eventCertificateConfigs.hours,
+      })
+      .from(events)
+      .innerJoin(eventCertificateConfigs, eq(eventCertificateConfigs.eventId, events.id))
+      .where(eq(events.id, eventId))
+      .limit(1)
+
+    return row ?? null
+  }
+
+  async function getProfile(profileId: string): Promise<ProfileNameRecord | null> {
+    const [row] = await db
+      .select({
+        id: profiles.id,
+        first_name: profiles.firstName,
+        last_name: profiles.lastName,
+        display_name: profiles.displayName,
+      })
+      .from(profiles)
+      .where(eq(profiles.id, profileId))
+      .limit(1)
+
+    return row ?? null
+  }
+
+  async function hasCompletedCheckIn(profileId: string, eventId: number): Promise<boolean> {
+    const [row] = await db
+      .select({ registration_id: registrations.id })
+      .from(registrations)
+      .innerJoin(
+        registrationActivities,
+        eq(registrationActivities.registrationId, registrations.id)
+      )
+      .innerJoin(activities, eq(activities.id, registrationActivities.activityId))
+      .where(
+        and(
+          eq(registrations.profileId, profileId),
+          eq(registrations.eventId, eventId),
+          eq(activities.eventId, eventId),
+          eq(activities.name, "check_in"),
+          eq(registrationActivities.completed, true)
+        )
+      )
+      .limit(1)
+
+    return Boolean(row)
+  }
+
+  async function findCertificate(
+    profileId: string,
+    eventId: number,
+    type: CertificateType
+  ): Promise<CertificateDTO | null> {
+    const [row] = await db
+      .select({
+        id: certificates.id,
+        name: certificates.name,
+        type: certificates.type,
+        profile_id: certificates.profileId,
+        event_id: certificates.eventId,
+        file_url: certificates.fileUrl,
+        issued_at: certificates.issuedAt,
+        event_name: events.name,
+        event_date: events.date,
+        event_slug: events.slug,
+        template_id: eventCertificateConfigs.templateId,
+        custom_title: eventCertificateConfigs.customTitle,
+        hours: eventCertificateConfigs.hours,
+      })
+      .from(certificates)
+      .innerJoin(events, eq(events.id, certificates.eventId))
+      .innerJoin(eventCertificateConfigs, eq(eventCertificateConfigs.eventId, events.id))
+      .where(
+        and(
+          eq(certificates.profileId, profileId),
+          eq(certificates.eventId, eventId),
+          eq(certificates.type, type)
+        )
+      )
+      .limit(1)
+
+    if (!row) return null
+
+    return {
+      ...row,
+      type: row.type as CertificateType,
+    }
+  }
+
+  async function createCertificate(input: CreateCertificateInput): Promise<CertificateDTO> {
+    await db
+      .insert(certificates)
+      .values({
+        name: input.name,
+        type: input.type,
+        profileId: input.profile_id,
+        eventId: input.event_id,
+        fileUrl: null,
+      })
+      .onConflictDoNothing({
+        target: [certificates.profileId, certificates.eventId, certificates.type],
+      })
+
+    const created = await findCertificate(input.profile_id, input.event_id, input.type)
+    if (!created) {
+      throw new Error("No se pudo crear o recuperar el certificado")
+    }
+
+    return created
+  }
+
+  return {
+    getEventWithConfig,
+    getProfile,
+    hasCompletedCheckIn,
+    findCertificate,
+    createCertificate,
+  }
+}
+
+export async function issueOrGetAttendeeCertificate(
+  profileId: string,
+  eventId: number,
+  repository?: CertificateRepository
+): Promise<CertificateIssueResult> {
+  const repo = repository ?? (await createDrizzleCertificateRepository())
+
+  const event = await repo.getEventWithConfig(eventId)
+  if (!event) {
+    return { ok: false, status: 404, error: "Certificados no disponibles para este evento" }
+  }
+
+  if (!event.enabled) {
+    return {
+      ok: false,
+      status: 403,
+      error: "Los certificados no están habilitados para este evento",
+    }
+  }
+
+  const checkedIn = await repo.hasCompletedCheckIn(profileId, eventId)
+  if (!checkedIn) {
+    return {
+      ok: false,
+      status: 403,
+      error: "Debes haber completado el check-in del evento para descargar tu certificado",
+    }
+  }
+
+  const existing = await repo.findCertificate(profileId, eventId, "attendee")
+  if (existing) {
+    return { ok: true, certificate: existing }
+  }
+
+  const profile = await repo.getProfile(profileId)
+  if (!profile) {
+    return { ok: false, status: 404, error: "Perfil no encontrado" }
+  }
+
+  const certificate = await repo.createCertificate({
+    name: resolveRecipientName(profile),
+    type: "attendee",
+    profile_id: profileId,
+    event_id: eventId,
+  })
+
+  return { ok: true, certificate }
+}

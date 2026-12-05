@@ -1,0 +1,105 @@
+{
+  "page": {
+    "width": 841.89,
+    "height": 595.28
+  },
+  "fonts": {
+    "regular": "NotoSans-Regular.ttf",
+    "bold": "NotoSans-Bold.ttf"
+  },
+  "elements": {
+    "chapterLabel": {
+      "text": "GOOGLE DEVELOPER GROUP SUCRE",
+      "x": 420.945,
+      "y": 510,
+      "size": 12,
+      "font": "bold",
+      "align": "center",
+      "color": "#4285F4"
+    },
+    "heading": {
+      "text": "CERTIFICADO DE PARTICIPACIÓN",
+      "organizerText": "CERTIFICADO DE ORGANIZACIÓN",
+      "x": 420.945,
+      "y": 468,
+      "size": 26,
+      "font": "bold",
+      "align": "center",
+      "color": "#1F2937"
+    },
+    "subtitle": {
+      "text": "Se otorga el presente certificado a:",
+      "x": 420.945,
+      "y": 422,
+      "size": 13,
+      "font": "regular",
+      "align": "center",
+      "color": "#4B5563"
+    },
+    "recipientName": {
+      "x": 420.945,
+      "y": 362,
+      "size": 34,
+      "minSize": 20,
+      "maxWidth": 680,
+      "font": "bold",
+      "align": "center",
+      "color": "#111827"
+    },
+    "roleLine": {
+      "x": 420.945,
+      "y": 314,
+      "size": 14,
+      "font": "regular",
+      "align": "center",
+      "color": "#374151"
+    },
+    "eventTitle": {
+      "x": 420.945,
+      "y": 272,
+      "size": 22,
+      "minSize": 14,
+      "maxWidth": 680,
+      "font": "bold",
+      "align": "center",
+      "color": "#4285F4"
+    },
+    "eventMeta": {
+      "x": 420.945,
+      "y": 236,
+      "size": 12,
+      "font": "regular",
+      "align": "center",
+      "color": "#4B5563"
+    },
+    "issuedAt": {
+      "x": 64,
+      "y": 82,
+      "size": 10,
+      "font": "regular",
+      "align": "left",
+      "color": "#4B5563"
+    },
+    "certificateId": {
+      "x": 64,
+      "y": 64,
+      "size": 9,
+      "font": "regular",
+      "align": "left",
+      "color": "#6B7280"
+    },
+    "verifyUrl": {
+      "x": 64,
+      "y": 46,
+      "size": 8.5,
+      "font": "regular",
+      "align": "left",
+      "color": "#4285F4"
+    },
+    "qrCode": {
+      "x": 690,
+      "y": 36,
+      "size": 76
+    }
+  }
+}
