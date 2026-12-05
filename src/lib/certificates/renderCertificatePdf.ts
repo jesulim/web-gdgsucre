@@ -5,6 +5,7 @@ import { PDFDocument, type PDFFont, type PDFPage, rgb } from "pdf-lib"
 import QRCode from "qrcode"
 
 import defaultLayoutConfig from "@/assets/certificates/templates/default.layout.json"
+import { formatSpanishDate } from "@/lib/certificates/formatDate"
 import type { CertificateDTO } from "@/lib/services/certificateService"
 
 interface TextElementConfig {
@@ -87,22 +88,6 @@ function drawConfiguredText(
     font,
     color: hexToRgb(config.color),
   })
-}
-
-function formatSpanishDate(dateInput: string | null, timeZone = "America/La_Paz"): string | null {
-  if (!dateInput) return null
-
-  const isDateOnly = dateInput.length === 10
-  const normalized = isDateOnly ? `${dateInput}T12:00:00Z` : dateInput
-  const date = new Date(normalized)
-  if (Number.isNaN(date.getTime())) return dateInput
-
-  return new Intl.DateTimeFormat("es-BO", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: isDateOnly ? "UTC" : timeZone,
-  }).format(date)
 }
 
 async function readAssetFile(relativePath: string): Promise<Uint8Array> {
