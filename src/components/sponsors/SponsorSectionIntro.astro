@@ -1,0 +1,24 @@
+---
+import ScrambledText from "@/components/landing/ScrambledText.astro"
+
+interface Props {
+  eyebrow: string
+  accentClass: string
+  title: string
+  description: string
+}
+
+const { eyebrow, accentClass, title, description } = Astro.props
+---
+
+<div class="px-4 flex flex-col gap-2">
+  <div class="flex gap-2 items-baseline">
+    <ScrambledText text={eyebrow} />
+    <span class:list={["w-3 h-1 shrink-0", accentClass]} aria-hidden="true"></span>
+  </div>
+  <h2 class="text-3xl font-medium text-balance">{title}</h2>
+
+  <hr class="border border-off-white -mx-4 my-4" />
+
+  <p class="text-base opacity-90 text-pretty">{description}</p>
+</div>

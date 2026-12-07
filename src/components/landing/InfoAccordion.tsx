@@ -1,4 +1,9 @@
 import { type JSX, useState } from "react"
+
+import People from "@/assets/landing/people.avif"
+import Talks from "@/assets/landing/talks.avif"
+import Workshop from "@/assets/landing/workshop.avif"
+
 import {
   Accordion,
   AccordionContent,
@@ -9,18 +14,36 @@ import {
 const items: Record<string, { trigger: string; image: JSX.Element; content: JSX.Element }> = {
   what: {
     trigger: "¿Qué encontrarás?",
-    image: <div className="bg-blue-500 min-h-32 h-auto w-auto"></div>,
+    image: (
+      <img
+        src={Talks.src}
+        alt="Charlas y talleres"
+        fetchPriority="high"
+        loading="eager"
+        decoding="auto"
+        width="1293"
+        height="728"
+      />
+    ),
     content: (
       <p className="text-base">
         Accede a charlas, talleres y actividades para mantenerte al día con las últimas tendencias
-        en tecnología. <br />
-        Conecta con desarrolladores, estudiantes y profesionales que comparten tus intereses.
+        en tecnología.
       </p>
     ),
   },
   who: {
     trigger: "¿Quién puede ser parte?",
-    image: <div className="bg-green-500 min-h-32 h-auto w-auto"></div>,
+    image: (
+      <img
+        src={People.src}
+        alt="Integrantes"
+        width="1283"
+        height="723"
+        loading="eager"
+        decoding="async"
+      />
+    ),
     content: (
       <p className="text-base">
         GDG está abierto a cualquier persona interesada en la tecnología, no necesitas experiencia
@@ -30,12 +53,19 @@ const items: Record<string, { trigger: string; image: JSX.Element; content: JSX.
   },
   why: {
     trigger: "¿Por qué unirte?",
-    image: <div className="bg-yellow-500 min-h-32 h-auto w-auto"></div>,
+    image: (
+      <img
+        src={Workshop.src}
+        alt="Talleres"
+        width="1600"
+        height="900"
+        loading="lazy"
+        decoding="async"
+      />
+    ),
     content: (
       <p className="text-base">
-        Aprender en comunidad es más efectivo, las conexiones generan oportunidades.
-        <br />
-        El siguiente paso en tu crecimiento profesional puede comenzar aquí.
+        Aprender en comunidad es más efectivo, tu crecimiento profesional puede comenzar aquí.
       </p>
     ),
   },
@@ -46,7 +76,7 @@ export default function InfoAccordion() {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 -mx-4 border-y-2 border-off-white">
-      <div className="p-4 md:p-8">{items[section].image}</div>
+      {items[section].image}
 
       <Accordion
         type="single"
@@ -60,7 +90,9 @@ export default function InfoAccordion() {
             value={section}
             className="border-b-2 px-4 last:border-b-0 border-off-white"
           >
-            <AccordionTrigger className="font-medium text-base">{item.trigger}</AccordionTrigger>
+            <AccordionTrigger className="font-normal font-monospase uppercase">
+              {item.trigger}
+            </AccordionTrigger>
             <AccordionContent>{item.content}</AccordionContent>
           </AccordionItem>
         ))}

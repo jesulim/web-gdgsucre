@@ -1,0 +1,50 @@
+---
+import ArrowOutward from "@/assets/icons/arrow_outward.svg"
+import SponsorLogo from "@/components/sponsors/SponsorLogo.astro"
+import type { SponsorItem } from "@/lib/data/sponsors"
+
+interface Props {
+  sponsor: SponsorItem
+}
+
+const { sponsor } = Astro.props
+---
+
+<a
+  target="_blank"
+  rel="noopener noreferrer"
+  href={sponsor.url}
+  data-sponsor-card
+  class:list={[
+    "sponsors-masonry-item group relative flex flex-col border-2 border-off-white overflow-clip transition-colors duration-300",
+    sponsor.url && "hover:border-blue-500",
+  ]}
+>
+  <SponsorLogo
+    sponsor={sponsor}
+    decorative={true}
+    stageClass="group-hover:scale-105 transition-all"
+    imgClass="p-4 max-h-48"
+  />
+  <div class="flex flex-col gap-2 p-2 sm:p-4">
+    <div class="flex items-start justify-between gap-2">
+      <h3
+        class:list={[
+          "font-medium leading-tight text-balance text-base",
+          sponsor.url && "group-hover:text-blue-500",
+        ]}
+      >
+        {sponsor.name}
+      </h3>
+
+      {sponsor.url && (
+        <ArrowOutward
+          aria-hidden="true"
+          class="size-4 shrink-0 mt-1 fill-current opacity-70 group-hover:opacity-100 group-hover:text-blue-600 dark:group-hover:text-blue-halftone group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+        />
+      )}
+    </div>
+
+    <p class="text-xs sm:text-sm md:text-base leading-snug opacity-90 text-pretty">{sponsor.note}</p>
+  </div>
+</a>

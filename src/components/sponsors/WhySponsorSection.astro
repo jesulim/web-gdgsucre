@@ -1,0 +1,85 @@
+---
+import { Eye, Globe, Handshake, UserRoundGroup } from "lucide-react"
+
+import SponsorSectionIntro from "@/components/sponsors/SponsorSectionIntro.astro"
+import { AUDIENCE } from "@/lib/data/sponsors"
+
+const BENEFITS = [
+  {
+    icon: Eye,
+    iconClass: "text-red-500",
+    title: "Visibilidad",
+    description: "Presencia en campañas digitales y sitio web oficial.",
+  },
+  {
+    icon: Handshake,
+    iconClass: "text-green-500",
+    title: "Networking",
+    description: "Conexión directa con desarrolladores, diseñadores y estudiantes.",
+  },
+  {
+    icon: Globe,
+    iconClass: "text-yellow-600",
+    title: "Posicionamiento",
+    description: "Asocia a tu organización con el desarrollo tecnológico de la región.",
+  },
+  {
+    icon: UserRoundGroup,
+    iconClass: "text-blue-500",
+    title: "Impacto",
+    description: "Tu aporte permite financiar espacios de aprendizaje y colaboración.",
+  },
+]
+---
+
+<section id="por-que-sumarte" class="flex flex-col gap-4 pt-8">
+  <SponsorSectionIntro
+    eyebrow="¿Por qué sumarte?"
+    accentClass="bg-green-500"
+    title="Beneficios"
+    description="Auspiciar a GDG Sucre posiciona tu organización ante una audiencia técnica e impulsa espacios para construir con tecnología."
+  />
+
+  <div class="grid grid-cols-1 md:grid-cols-3 border-t-2 border-off-white">
+    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 *:border-r-2 *:border-b-2 *:border-off-white">
+      {BENEFITS.map(benefit => (
+        <article class="p-4 sm:p-8 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <benefit.icon size={18} className={benefit.iconClass} />
+            <h3 class="font-monospace text-sm sm:text-base font-medium uppercase">
+              {benefit.title}
+            </h3>
+          </div>
+
+          <p class="text-base leading-snug opacity-90 text-pretty">{benefit.description}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="flex flex-col gap-4 p-4 border-b-2 border-off-white">
+      <h3 class="font-monospace text-sm sm:text-base font-medium uppercase">Nuestro público</h3>
+
+      <ul role="list" class="flex flex-col gap-4">
+        {AUDIENCE.map(segment => (
+          <li class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-base">
+              <span>{segment.label}</span>
+              <span class="font-monospace font-medium">
+                {String(segment.percentage).padStart(2, "0")}%
+              </span>
+            </div>
+            <div
+              class="h-3 w-full rounded-sm border border-black/25 dark:border-off-white/60 bg-black/5 dark:bg-white/10 overflow-clip forced-colors:border-[CanvasText]"
+              aria-hidden="true"
+            >
+              <div
+                class:list={["h-full forced-colors:bg-[Highlight]", segment.barColorClass]}
+                style={`width: ${segment.percentage}%`}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

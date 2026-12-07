@@ -3,42 +3,45 @@ import { Image } from "astro:assets"
 
 import Bwai26 from "@/assets/events/bwai-26.webp"
 import DevFest25 from "@/assets/events/devfest-25.webp"
-import IoExtended25 from "@/assets/events/io-extended-25.webp"
+import IoExtended26 from "@/assets/events/io-extended-26.webp"
 
 import ScrambledText from "./ScrambledText.astro"
 
 const items = [
   {
+    label: "I/O Extended Sucre 2026",
+    image: IoExtended26,
+    description: "15 de agosto 2026",
+    href: "/eventos/io-extended-26",
+    color: "yellow",
+  },
+  {
     label: "Build with AI Sucre 2026",
     description: "9 y 10 de mayo 2026",
     image: Bwai26,
     href: "/eventos/bwai-26",
+    color: "green",
   },
   {
     label: "DevFest Sucre 2025",
     description: "15 de noviembre 2025",
     image: DevFest25,
     href: "/eventos/devfest-25",
-  },
-  {
-    label: "IO Extended Sucre 2025",
-    image: IoExtended25,
-    description: "9 de agosto 2025",
-    href: "/eventos/io-extended-25",
+    color: "blue",
   },
 ]
 ---
 
-<section id="featured" class="flex flex-col gap-4 mb-12">
+<section id="featured" class="flex flex-col gap-4">
   <div class="px-4 flex gap-2 items-baseline">
     <ScrambledText text="Destacados" />
     <span class="w-3 h-1 bg-yellow-500"></span>
   </div>
 
-  <h2 class="px-4 text-3xl font-medium">Explora nuestros anteriores eventos</h2>
+  <h2 class="px-4 text-3xl font-medium">Eventos anteriores</h2>
 
   <div class="flex flex-col md:flex-row border-y-2 border-off-white">
-    <a id="display-image-link" href={items[0].href} class="p-4 border-r border-off-white md:order-2">
+    <a id="display-image-link" href={items[0].href} class="border-r border-off-white md:order-2">
       <Image
         id="display-image"
         src={items[0].image}
@@ -49,19 +52,17 @@ const items = [
     </a>
 
     <div class="flex flex-col w-full border-r-2 border-off-white">
-      {
-        items.map((item, index) => (
-          <button
-            data-image={item.image.src}
-            data-link={item.href}
-            class={`sidebar-btn text-left p-4 transition-colors border-yellow-500
+      {items.map((item, index) => (
+        <button
+          data-image={item.image.src}
+          data-link={item.href}
+          class={`sidebar-btn text-left p-4 transition-colors border-yellow-500
               ${index === 0 ? "border-t-2 bg-yellow-pastel text-black" : "hover:bg-yellow-pastel hover:text-black"}`}
-          >
-            <p class="text-lg font-medium">{item.label}</p>
-            <p class="opacity-90">{item.description}</p>
-          </button>
-        ))
-      }
+        >
+          <p class="text-lg font-medium">{item.label}</p>
+          <p class="opacity-90">{item.description}</p>
+        </button>
+      ))}
     </div>
   </div>
 

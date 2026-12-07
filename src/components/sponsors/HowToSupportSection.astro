@@ -1,0 +1,47 @@
+---
+import { Banknote, Gift, GraduationCap, icons } from "lucide-react"
+import SponsorSectionIntro from "@/components/sponsors/SponsorSectionIntro.astro"
+
+const CONTRIBUTION_MODALITIES = [
+  {
+    icon: Banknote,
+    iconClass: "text-green-500",
+    title: "Apoyo económico",
+    description: "Destinado a cubrir materiales, actividades y logística.",
+  },
+  {
+    icon: Gift,
+    iconClass: "text-red-500",
+    title: "Apoyo material",
+    description: "Contribución mediante refrigerios, equipamiento o premios para asistentes.",
+  },
+  {
+    icon: GraduationCap,
+    iconClass: "text-blue-500",
+    title: "Apoyo formativo",
+    description: "Becas para cursos, certificaciones y mentorías técnicas.",
+  },
+]
+---
+
+<section id="como-aportar" class="flex flex-col gap-4 pt-8 border-b-2 border-off-white">
+  <SponsorSectionIntro
+    eyebrow="¿Cómo aportar?"
+    accentClass="bg-red-500"
+    title="Modalidades de apoyo"
+    description="Sugerimos tres modalidades. También podemos armar una propuesta a tu medida."
+  />
+
+  <div class="grid grid-cols-1 md:grid-cols-3 border-t-2 border-off-white bg-off-white gap-0.5">
+    {CONTRIBUTION_MODALITIES.map(modality => (
+      <article class="bg-white dark:bg-[#232323] p-4 sm:p-8 flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <modality.icon size={18} className={modality.iconClass} />
+          <h3 class="font-monospace text-sm sm:text-base font-medium uppercase">{modality.title}</h3>
+        </div>
+
+        <p class="text-base leading-snug opacity-90 text-pretty">{modality.description}</p>
+      </article>
+    ))}
+  </div>
+</section>
