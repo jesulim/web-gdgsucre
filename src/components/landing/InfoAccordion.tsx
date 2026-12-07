@@ -20,6 +20,7 @@ const items: Record<string, { trigger: string; image: JSX.Element; content: JSX.
         alt="Charlas y talleres"
         fetchPriority="high"
         loading="eager"
+        decoding="auto"
         width="1293"
         height="728"
       />
@@ -33,7 +34,16 @@ const items: Record<string, { trigger: string; image: JSX.Element; content: JSX.
   },
   who: {
     trigger: "¿Quién puede ser parte?",
-    image: <img src={People.src} alt="Integrantes" width="1283" height="723" loading="lazy" />,
+    image: (
+      <img
+        src={People.src}
+        alt="Integrantes"
+        width="1283"
+        height="723"
+        loading="eager"
+        decoding="async"
+      />
+    ),
     content: (
       <p className="text-base">
         GDG está abierto a cualquier persona interesada en la tecnología, no necesitas experiencia
@@ -43,7 +53,16 @@ const items: Record<string, { trigger: string; image: JSX.Element; content: JSX.
   },
   why: {
     trigger: "¿Por qué unirte?",
-    image: <img src={Workshop.src} alt="Talleres" width="1600" height="900" loading="lazy" />,
+    image: (
+      <img
+        src={Workshop.src}
+        alt="Talleres"
+        width="1600"
+        height="900"
+        loading="lazy"
+        decoding="async"
+      />
+    ),
     content: (
       <p className="text-base">
         Aprender en comunidad es más efectivo, tu crecimiento profesional puede comenzar aquí.
