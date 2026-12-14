@@ -13,8 +13,7 @@
     "astro": "astro",
     "prepare": "husky",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:backfill": "bun run src/db/backfill.ts"
+    "db:migrate": "drizzle-kit migrate"
   },
   "lint-staged": {
     "*": [
