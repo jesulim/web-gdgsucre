@@ -4,8 +4,8 @@
     "height": 595.28
   },
   "fonts": {
-    "regular": "NotoSans-Regular.ttf",
-    "bold": "NotoSans-Bold.ttf"
+    "regular": "GoogleSansFlex-Regular.ttf",
+    "bold": "GoogleSansFlex-Bold.ttf"
   },
   "elements": {
     "chapterLabel": {
