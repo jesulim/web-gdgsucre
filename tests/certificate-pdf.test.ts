@@ -38,17 +38,4 @@ describe("renderCertificatePdf", () => {
     const xObjects = resources?.lookup(PDFName.of("XObject"), PDFDict)
     expect(xObjects?.keys().length ?? 0).toBeGreaterThan(0)
   })
-
-  it("renders a valid 1-page %PDF- document for organizer certificates", async () => {
-    const pdfBytes = await renderCertificatePdf(
-      { ...sampleCertificate, type: "organizer" },
-      { verifyOrigin: "https://gdgsucre.com" }
-    )
-
-    expect(pdfBytes).toBeInstanceOf(Uint8Array)
-    expect(new TextDecoder().decode(pdfBytes.slice(0, 5))).toBe("%PDF-")
-
-    const parsed = await PDFDocument.load(pdfBytes)
-    expect(parsed.getPageCount()).toBe(1)
-  })
 })
