@@ -20,13 +20,18 @@ mock.module("@/lib/supabase", () => ({
 const { createDownloadCertificateHandler, GET } = await import("@/pages/api/certificates/download")
 const { withAuth } = await import("@/lib/auth")
 
-function createInMemoryCertificateRepo(options?: { enabled?: boolean; checkedIn?: boolean }): {
+function createInMemoryCertificateRepo(options?: {
+  enabled?: boolean
+  checkedIn?: boolean
+  isOrganizer?: boolean
+}): {
   repo: CertificateRepository
   certificates: CertificateDTO[]
 } {
   const certificates: CertificateDTO[] = []
   const enabled = options?.enabled ?? true
   const checkedIn = options?.checkedIn ?? true
+  const organizer = options?.isOrganizer ?? false
 
   const repo: CertificateRepository = {
     async getEventWithConfig(eventId) {
@@ -53,6 +58,9 @@ function createInMemoryCertificateRepo(options?: { enabled?: boolean; checkedIn?
     async hasCompletedCheckIn() {
       return checkedIn
     },
+    async isOrganizer() {
+      return organizer
+    },
     async findCertificate(profileId, eventId, type) {
       return (
         certificates.find(
@@ -62,7 +70,10 @@ function createInMemoryCertificateRepo(options?: { enabled?: boolean; checkedIn?
     },
     async createCertificate(input) {
       const cert: CertificateDTO = {
-        id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        id:
+          input.type === "organizer"
+            ? "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+            : "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
         name: input.name,
         type: input.type,
         profile_id: input.profile_id,
@@ -78,6 +89,19 @@ function createInMemoryCertificateRepo(options?: { enabled?: boolean; checkedIn?
       }
       certificates.push(cert)
       return cert
+    },
+    async findPublicCertificateById(id) {
+      const cert = certificates.find(c => c.id === id)
+      if (!cert) return null
+      return {
+        id: cert.id,
+        name: cert.name,
+        type: cert.type,
+        issued_at: cert.issued_at,
+        event_name: cert.event_name,
+        event_date: cert.event_date,
+        event_slug: cert.event_slug,
+      }
     },
   }
 
@@ -158,5 +182,65 @@ describe("GET /api/certificates/download", () => {
     const second = await handler(makeContext("eventId=1&type=attendee"))
     expect(second.status).toBe(200)
     expect(certificates.length).toBe(1)
+  })
+
+  it("issues organizer certificate without registration when user is in organizers", async () => {
+    currentUser = { id: "11111111-1111-1111-1111-111111111111" }
+    const { repo, certificates } = createInMemoryCertificateRepo({
+      enabled: true,
+      checkedIn: false,
+      isOrganizer: true,
+    })
+    const handler = withAuth(createDownloadCertificateHandler(repo))
+
+    const response = await handler(makeContext("eventId=1&type=organizer"))
+    expect(response.status).toBe(200)
+    expect(response.headers.get("Content-Type")).toBe("application/pdf")
+    expect(response.headers.get("Content-Disposition")).toContain(
+      "certificado-devfest-26-organizer.pdf"
+    )
+    expect(certificates).toHaveLength(1)
+    expect(certificates[0]?.type).toBe("organizer")
+
+    const bytes = new Uint8Array(await response.arrayBuffer())
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-")
+  })
+
+  it("rejects organizer certificate request for non-organizer (e.g. event_staff-only)", async () => {
+    currentUser = { id: "11111111-1111-1111-1111-111111111111" }
+    const { repo, certificates } = createInMemoryCertificateRepo({
+      enabled: true,
+      checkedIn: true,
+      isOrganizer: false,
+    })
+    const handler = withAuth(createDownloadCertificateHandler(repo))
+
+    const response = await handler(makeContext("eventId=1&type=organizer"))
+    expect(response.status).toBe(403)
+    expect(certificates).toHaveLength(0)
+  })
+
+  it("allows dual-role user (organizer + checked-in attendee) to download both certificates independently", async () => {
+    currentUser = { id: "11111111-1111-1111-1111-111111111111" }
+    const { repo, certificates } = createInMemoryCertificateRepo({
+      enabled: true,
+      checkedIn: true,
+      isOrganizer: true,
+    })
+    const handler = withAuth(createDownloadCertificateHandler(repo))
+
+    const attendeeResponse = await handler(makeContext("eventId=1&type=attendee"))
+    const organizerResponse = await handler(makeContext("eventId=1&type=organizer"))
+
+    expect(attendeeResponse.status).toBe(200)
+    expect(organizerResponse.status).toBe(200)
+    expect(attendeeResponse.headers.get("Content-Disposition")).toContain(
+      "certificado-devfest-26-attendee.pdf"
+    )
+    expect(organizerResponse.headers.get("Content-Disposition")).toContain(
+      "certificado-devfest-26-organizer.pdf"
+    )
+    expect(certificates).toHaveLength(2)
+    expect(certificates.map(c => c.type).sort()).toEqual(["attendee", "organizer"])
   })
 })

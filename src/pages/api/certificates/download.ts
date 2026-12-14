@@ -2,7 +2,7 @@ import { type AuthContext, withAuth } from "@/lib/auth"
 import { renderCertificatePdf } from "@/lib/certificates/renderCertificatePdf"
 import {
   type CertificateRepository,
-  issueOrGetAttendeeCertificate,
+  issueOrGetCertificate,
 } from "@/lib/services/certificateService"
 import { getUser } from "@/lib/services/profileService"
 import { downloadCertificateQuerySchema } from "@/lib/validators/certificate"
@@ -25,19 +25,13 @@ export function createDownloadCertificateHandler(repository?: CertificateReposit
     }
 
     const { eventId, type } = parsed.data
-    if (type !== "attendee") {
-      return Response.json(
-        { error: "Los certificados de organizador aún no están habilitados" },
-        { status: 403 }
-      )
-    }
 
     const user = await getUser(auth.supabase)
     if (!user?.id) {
       return Response.json({ error: "No autenticado" }, { status: 401 })
     }
 
-    const result = await issueOrGetAttendeeCertificate(user.id, eventId, repository)
+    const result = await issueOrGetCertificate(user.id, eventId, type, repository)
     if (!result.ok) {
       return Response.json({ error: result.error }, { status: result.status })
     }

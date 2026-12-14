@@ -3,6 +3,7 @@ import {
   type CertificateDTO,
   type CertificateRepository,
   issueOrGetAttendeeCertificate,
+  issueOrGetCertificate,
 } from "@/lib/services/certificateService"
 
 interface MockState {
@@ -23,6 +24,7 @@ interface MockState {
     display_name: string | null
   } | null
   checkedIn: boolean
+  organizer: boolean
   certificates: CertificateDTO[]
   insertCalls: number
 }
@@ -49,6 +51,7 @@ function createMockRepository(initial: Partial<MockState> = {}): {
       display_name: "majo_dev",
     },
     checkedIn: true,
+    organizer: false,
     certificates: [],
     insertCalls: 0,
     ...initial,
@@ -65,6 +68,9 @@ function createMockRepository(initial: Partial<MockState> = {}): {
     },
     async hasCompletedCheckIn(profileId, eventId) {
       return state.checkedIn && state.profile?.id === profileId && state.event?.id === eventId
+    },
+    async isOrganizer(profileId, eventId) {
+      return state.organizer && state.profile?.id === profileId && state.event?.id === eventId
     },
     async findCertificate(profileId, eventId, type) {
       return (
@@ -84,7 +90,10 @@ function createMockRepository(initial: Partial<MockState> = {}): {
       if (existing) return existing
 
       const created: CertificateDTO = {
-        id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        id:
+          input.type === "organizer"
+            ? "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+            : "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         name: input.name,
         type: input.type,
         profile_id: input.profile_id,
@@ -209,5 +218,68 @@ describe("certificateService.issueOrGetAttendeeCertificate", () => {
     if (result.ok) {
       expect(result.certificate.name).toBe("DinoHacker")
     }
+  })
+})
+
+describe("certificateService.issueOrGetCertificate (organizer & dual-role)", () => {
+  const profileId = "11111111-1111-1111-1111-111111111111"
+  const eventId = 1
+
+  it("grants organizer certificate without registration or check-in when profile is in organizers", async () => {
+    const { repo, state } = createMockRepository({
+      checkedIn: false,
+      organizer: true,
+    })
+
+    const result = await issueOrGetCertificate(profileId, eventId, "organizer", repo)
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.certificate.type).toBe("organizer")
+      expect(result.certificate.name).toBe("María José Peña Núñez")
+      expect(result.certificate.profile_id).toBe(profileId)
+      expect(result.certificate.event_id).toBe(eventId)
+    }
+    expect(state.insertCalls).toBe(1)
+  })
+
+  it("rejects organizer certificate when profile is not in organizers", async () => {
+    const { repo, state } = createMockRepository({
+      checkedIn: true,
+      organizer: false,
+    })
+
+    const result = await issueOrGetCertificate(profileId, eventId, "organizer", repo)
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      expect(result.status).toBe(403)
+    }
+    expect(state.insertCalls).toBe(0)
+  })
+
+  it("allows a dual-role user (organizer + checked-in attendee) to hold and retrieve both certificates independently", async () => {
+    const { repo, state } = createMockRepository({
+      checkedIn: true,
+      organizer: true,
+    })
+
+    const attendeeCert = await issueOrGetCertificate(profileId, eventId, "attendee", repo)
+    const organizerCert = await issueOrGetCertificate(profileId, eventId, "organizer", repo)
+
+    expect(attendeeCert.ok).toBe(true)
+    expect(organizerCert.ok).toBe(true)
+    if (attendeeCert.ok && organizerCert.ok) {
+      expect(attendeeCert.certificate.type).toBe("attendee")
+      expect(organizerCert.certificate.type).toBe("organizer")
+      expect(attendeeCert.certificate.id).not.toBe(organizerCert.certificate.id)
+    }
+    expect(state.insertCalls).toBe(2)
+    expect(state.certificates).toHaveLength(2)
+
+    // Subsequent calls reuse the existing certificate for each role
+    const attendeeAgain = await issueOrGetCertificate(profileId, eventId, "attendee", repo)
+    const organizerAgain = await issueOrGetCertificate(profileId, eventId, "organizer", repo)
+    expect(attendeeAgain.ok).toBe(true)
+    expect(organizerAgain.ok).toBe(true)
+    expect(state.insertCalls).toBe(2)
   })
 })
