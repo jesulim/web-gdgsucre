@@ -1,4 +1,3 @@
-/** Formats an ISO date or timestamp in Spanish (Bolivia) without shifting date-only strings. */
 export function formatSpanishDate(
   dateInput: string | null,
   timeZone = "America/La_Paz"

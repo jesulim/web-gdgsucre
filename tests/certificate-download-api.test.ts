@@ -178,7 +178,6 @@ describe("GET /api/certificates/download", () => {
     const bytes = new Uint8Array(await first.arrayBuffer())
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-")
 
-    // Second download reuses existing certificate row
     const second = await handler(makeContext("eventId=1&type=attendee"))
     expect(second.status).toBe(200)
     expect(certificates.length).toBe(1)
