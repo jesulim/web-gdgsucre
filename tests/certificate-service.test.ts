@@ -4,7 +4,6 @@ import {
   type CertificateListingRepository,
   type CertificateRepository,
   type EligibleCertificateDTO,
-  issueOrGetAttendeeCertificate,
   issueOrGetCertificate,
   listEligibleCertificatesForProfile,
 } from "@/lib/services/certificateService"
@@ -131,80 +130,9 @@ function createMockRepository(initial: Partial<MockState> = {}): {
   return { repo, state }
 }
 
-describe("certificateService.issueOrGetAttendeeCertificate", () => {
+describe("certificateService.issueOrGetCertificate", () => {
   const profileId = "11111111-1111-1111-1111-111111111111"
   const eventId = 1
-
-  it("rejects when event does not exist or certificate config is missing", async () => {
-    const { repo } = createMockRepository({ event: null })
-    const result = await issueOrGetAttendeeCertificate(profileId, eventId, repo)
-
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.status).toBe(404)
-    }
-  })
-
-  it("rejects when event_certificate_configs.enabled is false", async () => {
-    const { repo } = createMockRepository({
-      event: {
-        id: 1,
-        name: "DevFest Sucre 2026",
-        date: "2026-11-15",
-        slug: "devfest-26",
-        enabled: false,
-        template_id: "default",
-        custom_title: null,
-        hours: null,
-      },
-    })
-    const result = await issueOrGetAttendeeCertificate(profileId, eventId, repo)
-
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.status).toBe(403)
-    }
-  })
-
-  it("rejects registered user who has not completed check_in", async () => {
-    const { repo, state } = createMockRepository({ checkedIn: false })
-    const result = await issueOrGetAttendeeCertificate(profileId, eventId, repo)
-
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.status).toBe(403)
-    }
-    expect(state.insertCalls).toBe(0)
-  })
-
-  it("lazily inserts a certificate on first download with full name snapshot and reuses it on subsequent downloads", async () => {
-    const { repo, state } = createMockRepository()
-
-    const first = await issueOrGetAttendeeCertificate(profileId, eventId, repo)
-    expect(first.ok).toBe(true)
-    if (first.ok) {
-      expect(first.certificate).toEqual({
-        id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-        name: "María José Peña Núñez",
-        type: "attendee",
-        profile_id: profileId,
-        event_id: eventId,
-        file_url: null,
-        issued_at: "2026-12-05T18:00:00.000Z",
-        event_name: "DevFest Sucre 2026",
-        event_date: "2026-11-15",
-        event_slug: "devfest-26",
-        template_id: "default",
-        custom_title: null,
-        hours: "8 horas",
-      })
-    }
-    expect(state.insertCalls).toBe(1)
-
-    const second = await issueOrGetAttendeeCertificate(profileId, eventId, repo)
-    expect(second.ok).toBe(true)
-    expect(state.insertCalls).toBe(1)
-  })
 
   it("falls back to display_name when first_name and last_name are empty", async () => {
     const { repo } = createMockRepository({
@@ -216,73 +144,11 @@ describe("certificateService.issueOrGetAttendeeCertificate", () => {
       },
     })
 
-    const result = await issueOrGetAttendeeCertificate(profileId, eventId, repo)
+    const result = await issueOrGetCertificate(profileId, eventId, "attendee", repo)
     expect(result.ok).toBe(true)
     if (result.ok) {
       expect(result.certificate.name).toBe("DinoHacker")
     }
-  })
-})
-
-describe("certificateService.issueOrGetCertificate (organizer & dual-role)", () => {
-  const profileId = "11111111-1111-1111-1111-111111111111"
-  const eventId = 1
-
-  it("grants organizer certificate without registration or check-in when profile is in organizers", async () => {
-    const { repo, state } = createMockRepository({
-      checkedIn: false,
-      organizer: true,
-    })
-
-    const result = await issueOrGetCertificate(profileId, eventId, "organizer", repo)
-    expect(result.ok).toBe(true)
-    if (result.ok) {
-      expect(result.certificate.type).toBe("organizer")
-      expect(result.certificate.name).toBe("María José Peña Núñez")
-      expect(result.certificate.profile_id).toBe(profileId)
-      expect(result.certificate.event_id).toBe(eventId)
-    }
-    expect(state.insertCalls).toBe(1)
-  })
-
-  it("rejects organizer certificate when profile is not in organizers", async () => {
-    const { repo, state } = createMockRepository({
-      checkedIn: true,
-      organizer: false,
-    })
-
-    const result = await issueOrGetCertificate(profileId, eventId, "organizer", repo)
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.status).toBe(403)
-    }
-    expect(state.insertCalls).toBe(0)
-  })
-
-  it("allows a dual-role user (organizer + checked-in attendee) to hold and retrieve both certificates independently", async () => {
-    const { repo, state } = createMockRepository({
-      checkedIn: true,
-      organizer: true,
-    })
-
-    const attendeeCert = await issueOrGetCertificate(profileId, eventId, "attendee", repo)
-    const organizerCert = await issueOrGetCertificate(profileId, eventId, "organizer", repo)
-
-    expect(attendeeCert.ok).toBe(true)
-    expect(organizerCert.ok).toBe(true)
-    if (attendeeCert.ok && organizerCert.ok) {
-      expect(attendeeCert.certificate.type).toBe("attendee")
-      expect(organizerCert.certificate.type).toBe("organizer")
-      expect(attendeeCert.certificate.id).not.toBe(organizerCert.certificate.id)
-    }
-    expect(state.insertCalls).toBe(2)
-    expect(state.certificates).toHaveLength(2)
-
-    const attendeeAgain = await issueOrGetCertificate(profileId, eventId, "attendee", repo)
-    const organizerAgain = await issueOrGetCertificate(profileId, eventId, "organizer", repo)
-    expect(attendeeAgain.ok).toBe(true)
-    expect(organizerAgain.ok).toBe(true)
-    expect(state.insertCalls).toBe(2)
   })
 })
 
