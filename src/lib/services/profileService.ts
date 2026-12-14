@@ -12,7 +12,6 @@ export interface NeonProfileSyncInput {
   share_data?: boolean | null
 }
 
-/** Upserts profile name and metadata fields into Neon so certificate snapshots stay current. */
 export async function syncProfileToNeon(profile: NeonProfileSyncInput): Promise<void> {
   const [{ db }, { profiles }] = await Promise.all([import("@/db/client"), import("@/db/schema")])
 
