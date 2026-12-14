@@ -58,6 +58,7 @@ export interface CertificateRepository {
   getEventWithConfig(eventId: number): Promise<EventWithCertificateConfig | null>
   getProfile(profileId: string): Promise<ProfileNameRecord | null>
   hasCompletedCheckIn(profileId: string, eventId: number): Promise<boolean>
+  isOrganizer(profileId: string, eventId: number): Promise<boolean>
   findCertificate(
     profileId: string,
     eventId: number,
@@ -94,6 +95,7 @@ export async function createDrizzleCertificateRepository(): Promise<CertificateR
     certificates,
     eventCertificateConfigs,
     events,
+    organizers,
     profiles,
     registrationActivities,
     registrations,
@@ -152,6 +154,16 @@ export async function createDrizzleCertificateRepository(): Promise<CertificateR
           eq(registrationActivities.completed, true)
         )
       )
+      .limit(1)
+
+    return Boolean(row)
+  }
+
+  async function isOrganizer(profileId: string, eventId: number): Promise<boolean> {
+    const [row] = await db
+      .select({ id: organizers.id })
+      .from(organizers)
+      .where(and(eq(organizers.profileId, profileId), eq(organizers.eventId, eventId)))
       .limit(1)
 
     return Boolean(row)
@@ -254,15 +266,17 @@ export async function createDrizzleCertificateRepository(): Promise<CertificateR
     getEventWithConfig,
     getProfile,
     hasCompletedCheckIn,
+    isOrganizer,
     findCertificate,
     createCertificate,
     findPublicCertificateById,
   }
 }
 
-export async function issueOrGetAttendeeCertificate(
+export async function issueOrGetCertificate(
   profileId: string,
   eventId: number,
+  type: CertificateType,
   repository?: CertificateRepository
 ): Promise<CertificateIssueResult> {
   const repo = repository ?? (await createDrizzleCertificateRepository())
@@ -280,16 +294,27 @@ export async function issueOrGetAttendeeCertificate(
     }
   }
 
-  const checkedIn = await repo.hasCompletedCheckIn(profileId, eventId)
-  if (!checkedIn) {
-    return {
-      ok: false,
-      status: 403,
-      error: "Debes haber completado el check-in del evento para descargar tu certificado",
+  if (type === "organizer") {
+    const organizer = await repo.isOrganizer(profileId, eventId)
+    if (!organizer) {
+      return {
+        ok: false,
+        status: 403,
+        error: "No figuras como organizador de este evento",
+      }
+    }
+  } else {
+    const checkedIn = await repo.hasCompletedCheckIn(profileId, eventId)
+    if (!checkedIn) {
+      return {
+        ok: false,
+        status: 403,
+        error: "Debes haber completado el check-in del evento para descargar tu certificado",
+      }
     }
   }
 
-  const existing = await repo.findCertificate(profileId, eventId, "attendee")
+  const existing = await repo.findCertificate(profileId, eventId, type)
   if (existing) {
     return { ok: true, certificate: existing }
   }
@@ -301,12 +326,20 @@ export async function issueOrGetAttendeeCertificate(
 
   const certificate = await repo.createCertificate({
     name: resolveRecipientName(profile),
-    type: "attendee",
+    type,
     profile_id: profileId,
     event_id: eventId,
   })
 
   return { ok: true, certificate }
+}
+
+export async function issueOrGetAttendeeCertificate(
+  profileId: string,
+  eventId: number,
+  repository?: CertificateRepository
+): Promise<CertificateIssueResult> {
+  return issueOrGetCertificate(profileId, eventId, "attendee", repository)
 }
 
 export async function verifyCertificateById(
