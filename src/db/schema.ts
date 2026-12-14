@@ -275,3 +275,35 @@ export const calendarEvents = snakeCase.table(
     ),
   ]
 )
+
+export const eventCertificateConfigs = snakeCase.table("event_certificate_configs", {
+  eventId: bigint({ mode: "number" })
+    .primaryKey()
+    .references(() => events.id, { onDelete: "cascade" }),
+  enabled: boolean().default(false).notNull(),
+  templateId: text().default("default").notNull(),
+  customTitle: text(),
+  hours: text(),
+  ...timestamps(),
+})
+
+export const certificates = snakeCase.table(
+  "certificates",
+  {
+    id: uuid().defaultRandom().primaryKey(),
+    name: text().notNull(),
+    type: text().notNull(),
+    profileId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    eventId: bigint({ mode: "number" })
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    fileUrl: text(),
+    issuedAt: timestamp({ withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  },
+  table => [
+    unique("unique_certificates_profile_event_type").on(table.profileId, table.eventId, table.type),
+    check("check_certificates_type", sql`${table.type} IN ('attendee', 'organizer')`),
+  ]
+)

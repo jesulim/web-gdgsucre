@@ -12,6 +12,7 @@ export const relations = defineRelations(s, r => ({
     organizers: r.many.organizers(),
     staffAssignments: r.many.eventStaff(),
     updatedActivities: r.many.registrationActivities(),
+    certificates: r.many.certificates(),
   },
 
   badges: {
@@ -40,6 +41,8 @@ export const relations = defineRelations(s, r => ({
     organizers: r.many.organizers(),
     staff: r.many.eventStaff(),
     teams: r.many.teams(),
+    certificateConfig: r.one.eventCertificateConfigs(),
+    certificates: r.many.certificates(),
   },
 
   activities: {
@@ -138,6 +141,24 @@ export const relations = defineRelations(s, r => ({
     community: r.one.communities({
       from: r.calendarEvents.communityId,
       to: r.communities.id,
+    }),
+  },
+
+  eventCertificateConfigs: {
+    event: r.one.events({
+      from: r.eventCertificateConfigs.eventId,
+      to: r.events.id,
+    }),
+  },
+
+  certificates: {
+    profile: r.one.profiles({
+      from: r.certificates.profileId,
+      to: r.profiles.id,
+    }),
+    event: r.one.events({
+      from: r.certificates.eventId,
+      to: r.events.id,
     }),
   },
 }))

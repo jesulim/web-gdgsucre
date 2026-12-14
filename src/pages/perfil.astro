@@ -6,7 +6,12 @@ import { ProfileForm } from "@/components/profile/ProfileForm"
 
 import BaseLayout from "@/layout/BaseLayout.astro"
 
+import { formatSpanishDate } from "@/lib/certificates/formatDate"
 import { getBadges } from "@/lib/services/badgesService"
+import {
+  buildCertificateDownloadUrl,
+  listEligibleCertificatesForProfile,
+} from "@/lib/services/certificateService"
 import { getProfile } from "@/lib/services/profileService"
 import { createUserClient } from "@/lib/supabase"
 
@@ -17,7 +22,13 @@ if (!profile) {
   return Astro.redirect("/api/auth/signin?next=/perfil")
 }
 
-const badges = await getBadges(supabase, profile.id)
+const [badges, certificates] = await Promise.all([
+  getBadges(supabase, profile.id),
+  listEligibleCertificatesForProfile(profile.id).catch(err => {
+    console.error("[GDG-PROFILE] Error loading eligible certificates:", err)
+    return []
+  }),
+])
 ---
 
 <BaseLayout enableThemePreference title="Perfil - GDG Sucre" description="Editar perfil">
@@ -36,39 +47,105 @@ const badges = await getBadges(supabase, profile.id)
         <ProfileForm profile={profile} client:load />
       </div>
 
-      <div>
-        <div class="flex gap-2 items-baseline">
-          <ScrambledText text="Insignias" />
-          <span class="w-3 h-1 bg-yellow-500"></span>
-        </div>
+      <div class="space-y-12">
+        <div>
+          <div class="flex gap-2 items-baseline">
+            <ScrambledText text="Insignias" />
+            <span class="w-3 h-1 bg-yellow-500"></span>
+          </div>
 
-        <h2 class="mb-4 text-3xl font-medium">Eventos en los que participaste</h2>
+          <h2 class="mb-4 text-3xl font-medium">Eventos en los que participaste</h2>
 
-        {
-          badges?.length == 0 && (
-            <p class="border-2 border-dashed p-4 leading-relaxed text-muted-foreground font-normal">
-              Asiste a nuestros eventos para ganar insignias. <br />
-              ¡Te esperamos en el próximo!
-            </p>
-          )
-        }
-
-        <div class="grid grid-cols-3 gap-8 my-2">
           {
-            badges?.map(badge => (
-              <div class="grid place-items-center gap-2">
-                <img
-                  src={badge.image_url}
-                  alt={badge.name}
-                  width="120"
-                  height="120"
-                  class="rounded-full border-2 border-gray-400"
-                />
-                <span class="text-center text-sm">{badge.name}</span>
-              </div>
-            ))
+            badges?.length == 0 && (
+              <p class="border-2 border-dashed p-4 leading-relaxed text-muted-foreground font-normal">
+                Asiste a nuestros eventos para ganar insignias. <br />
+                ¡Te esperamos en el próximo!
+              </p>
+            )
           }
+
+          <div class="grid grid-cols-3 gap-8 my-2">
+            {
+              badges?.map(badge => (
+                <div class="grid place-items-center gap-2">
+                  <img
+                    src={badge.image_url}
+                    alt={badge.name}
+                    width="120"
+                    height="120"
+                    class="rounded-full border-2 border-gray-400"
+                  />
+                  <span class="text-center text-sm">{badge.name}</span>
+                </div>
+              ))
+            }
+          </div>
         </div>
+
+        <section aria-labelledby="my-certificates-heading">
+          <h2 id="my-certificates-heading" class="flex gap-2 items-baseline mb-4">
+            <ScrambledText text="Mis certificados" />
+            <span class="w-3 h-1 bg-blue-500"></span>
+          </h2>
+
+          {
+            certificates.length === 0 ? (
+              <p class="border-2 border-dashed p-4 leading-relaxed text-muted-foreground font-normal">
+                Aún no tienes certificados disponibles. Cuando completes tu check-in o participes
+                como organizador en un evento habilitado, aparecerán aquí.
+              </p>
+            ) : (
+              <ul class="grid gap-4">
+                {certificates.map(cert => {
+                  const roleLabel = cert.type === "organizer" ? "Organizador" : "Participante"
+                  const eventDateText = formatSpanishDate(cert.event_date)
+                  const downloadHref = buildCertificateDownloadUrl(cert.event_id, cert.type)
+
+                  return (
+                    <li>
+                      <article class="flex flex-col gap-3 rounded-xl border-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="space-y-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-lg font-medium">{cert.event_name}</h3>
+                            <span class="rounded-full border px-2.5 py-0.5 text-xs font-medium">
+                              {roleLabel}
+                            </span>
+                          </div>
+                          {(eventDateText || cert.hours) && (
+                            <p class="text-sm text-muted-foreground">
+                              {[eventDateText, cert.hours].filter(Boolean).join(" · ")}
+                            </p>
+                          )}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                          {cert.certificate_id && (
+                            <a
+                              href={`/certificates/verify/${cert.certificate_id}`}
+                              class="inline-flex items-center justify-center rounded-lg border-2 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                              aria-label={`Verificar certificado de ${roleLabel} para ${cert.event_name}`}
+                            >
+                              Verificar
+                            </a>
+                          )}
+                          <a
+                            href={downloadHref}
+                            download
+                            class="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-foreground bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                            aria-label={`Descargar PDF del certificado de ${roleLabel} para ${cert.event_name}`}
+                          >
+                            Descargar PDF
+                          </a>
+                        </div>
+                      </article>
+                    </li>
+                  )
+                })}
+              </ul>
+            )
+          }
+        </section>
       </div>
     </div>
   </main>

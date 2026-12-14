@@ -1,0 +1,209 @@
+---
+import ArrowOutward from "@/assets/icons/arrow_outward.svg"
+import Footer from "@/components/landing/Footer.astro"
+import Header from "@/components/landing/Header.astro"
+import ScrambledText from "@/components/landing/ScrambledText.astro"
+import BaseLayout from "@/layout/BaseLayout.astro"
+import { formatSpanishDate } from "@/lib/certificates/formatDate"
+import { verifyCertificateById } from "@/lib/services/certificateService"
+import { certificateIdSchema } from "@/lib/validators/certificate"
+
+const parsedId = certificateIdSchema.safeParse(Astro.params.id ?? "")
+const verification = parsedId.success
+  ? await verifyCertificateById(parsedId.data)
+  : ({ ok: false, status: 404 } as const)
+
+if (!verification.ok) {
+  Astro.response.status = 404
+}
+
+const certificate = verification.ok ? verification.certificate : null
+const roleLabel = certificate?.type === "organizer" ? "Organizador" : "Participante"
+const eventDateText = certificate ? formatSpanishDate(certificate.event_date) : null
+const issuedAtText = certificate
+  ? (formatSpanishDate(certificate.issued_at) ?? certificate.issued_at)
+  : null
+
+const pageTitle = certificate
+  ? `Certificado verificado — ${certificate.name} | GDG Sucre`
+  : "Certificado no encontrado | GDG Sucre"
+const pageDescription = certificate
+  ? `Verificación oficial de certificado de ${roleLabel} para ${certificate.event_name} emitido por GDG Sucre.`
+  : "No se pudo verificar el certificado solicitado en GDG Sucre."
+---
+
+<BaseLayout enableThemePreference title={pageTitle} description={pageDescription}>
+  <Header />
+
+  <main class="flex-1 overflow-x-hidden mt-16">
+    {
+      certificate ? (
+        <section
+          aria-labelledby="certificate-verified-heading"
+          class="flex flex-col border-b-2 border-off-white"
+        >
+          <div class="p-4 flex gap-2 items-baseline border-b-2 border-off-white">
+            <ScrambledText text="Certificado verificado" />
+            <span class="w-3 h-1 bg-green-500" />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2">
+            <div class="p-4 md:p-8 flex flex-col justify-between gap-6 border-b-2 md:border-b-0 md:border-r-2 border-off-white">
+              <div class="inline-flex w-fit items-center gap-2 border-l-4 border-green-500 bg-green-pastel px-4 py-2 font-monospace text-xs font-medium uppercase tracking-wider text-black">
+                <svg
+                  aria-hidden="true"
+                  class="size-4 text-green-500"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                Certificado verificado
+              </div>
+
+              <div class="flex flex-col gap-3">
+                <h1
+                  id="certificate-verified-heading"
+                  class="text-3xl md:text-5xl font-medium tracking-tight text-black dark:text-white"
+                >
+                  {certificate.name}
+                </h1>
+                <p class="text-base md:text-lg text-neutral-700 dark:text-neutral-300">
+                  Este certificado fue emitido oficialmente por GDG Sucre y es auténtico.
+                </p>
+              </div>
+            </div>
+
+            <dl class="grid grid-cols-1 sm:grid-cols-2">
+              <div class="p-4 md:p-6 border-b-2 border-off-white sm:border-r-2">
+                <dt class="font-monospace text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                  Rol
+                </dt>
+                <dd class="mt-2 text-lg font-medium text-black dark:text-white">{roleLabel}</dd>
+              </div>
+
+              <div class="p-4 md:p-6 border-b-2 border-off-white">
+                <dt class="font-monospace text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                  Evento
+                </dt>
+                <dd class="mt-2 text-lg font-medium text-black dark:text-white">
+                  {certificate.event_slug ? (
+                    <a
+                      href={`/eventos/${certificate.event_slug}`}
+                      class="underline decoration-2 decoration-blue-500 underline-offset-4 hover:text-blue-600 dark:hover:text-blue-halftone transition-colors"
+                    >
+                      {certificate.event_name}
+                    </a>
+                  ) : (
+                    certificate.event_name
+                  )}
+                </dd>
+              </div>
+
+              {eventDateText && (
+                <div class="p-4 md:p-6 border-b-2 border-off-white sm:border-r-2">
+                  <dt class="font-monospace text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                    Fecha del evento
+                  </dt>
+                  <dd class="mt-2 text-base font-medium text-black dark:text-white">
+                    {eventDateText}
+                  </dd>
+                </div>
+              )}
+
+              <div
+                class={`p-4 md:p-6 border-b-2 border-off-white ${!eventDateText ? "sm:col-span-2" : ""}`}
+              >
+                <dt class="font-monospace text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                  Fecha de emisión
+                </dt>
+                <dd class="mt-2 text-base font-medium text-black dark:text-white">
+                  {issuedAtText}
+                </dd>
+              </div>
+
+              <div class="p-4 md:p-6 sm:col-span-2">
+                <dt class="font-monospace text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                  ID del certificado
+                </dt>
+                <dd class="mt-2 break-all font-monospace text-sm text-black dark:text-white">
+                  {certificate.id}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      ) : (
+        <section
+          aria-labelledby="certificate-not-found-heading"
+          class="flex flex-col gap-4 p-4 md:p-8 border-b-2 border-off-white"
+        >
+          <div class="flex gap-2 items-baseline">
+            <ScrambledText text="No verificado" />
+            <span class="w-3 h-1 bg-red-500" />
+          </div>
+
+          <div class="inline-flex w-fit items-center gap-2 border-l-4 border-red-500 bg-red-pastel px-4 py-2 font-monospace text-xs font-medium uppercase tracking-wider text-black">
+            <svg
+              aria-hidden="true"
+              class="size-4 text-red-500"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+            Certificado inválido o inexistente
+          </div>
+
+          <h1
+            id="certificate-not-found-heading"
+            class="text-3xl md:text-5xl font-medium tracking-tight text-black dark:text-white"
+          >
+            Certificado no encontrado
+          </h1>
+
+          <hr class="border border-off-white -mx-4 md:-mx-8" />
+
+          <p class="max-w-2xl text-base md:text-lg text-neutral-700 dark:text-neutral-300">
+            No pudimos verificar este certificado. Comprueba que el enlace o código QR sea correcto.
+          </p>
+        </section>
+      )
+    }
+
+    <nav
+      aria-label="Acciones de verificación"
+      class="p-4 md:p-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4"
+    >
+      <a
+        href="/"
+        class="group w-full sm:w-72 flex items-center justify-between bg-blue-500 text-black p-4 rounded-sm uppercase font-light hover:bg-green-500 transition-colors"
+      >
+        Volver al inicio
+        <ArrowOutward
+          class="size-5 group-hover:translate-1 group-hover:-translate-y-1 transition-transform ease-in-out"
+        />
+      </a>
+      <a
+        href="/eventos"
+        class="group w-full sm:w-72 flex items-center justify-between border-2 border-off-white text-black dark:text-white p-4 rounded-sm uppercase font-light hover:bg-green-500 hover:text-black hover:border-green-500 transition-colors"
+      >
+        Ver eventos
+        <ArrowOutward
+          class="size-5 group-hover:translate-1 group-hover:-translate-y-1 transition-transform ease-in-out"
+        />
+      </a>
+    </nav>
+  </main>
+
+  <Footer />
+</BaseLayout>
