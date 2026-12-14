@@ -144,7 +144,6 @@ export const relations = defineRelations(s, r => ({
     }),
   },
 
-  // Event Certificates
   eventCertificateConfigs: {
     event: r.one.events({
       from: r.eventCertificateConfigs.eventId,

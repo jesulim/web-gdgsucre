@@ -278,7 +278,6 @@ describe("certificateService.issueOrGetCertificate (organizer & dual-role)", () 
     expect(state.insertCalls).toBe(2)
     expect(state.certificates).toHaveLength(2)
 
-    // Subsequent calls reuse the existing certificate for each role
     const attendeeAgain = await issueOrGetCertificate(profileId, eventId, "attendee", repo)
     const organizerAgain = await issueOrGetCertificate(profileId, eventId, "organizer", repo)
     expect(attendeeAgain.ok).toBe(true)

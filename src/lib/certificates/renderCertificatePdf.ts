@@ -112,9 +112,7 @@ async function loadTemplateAndLayout(templateId: string): Promise<{
       ])
       const layout = JSON.parse(new TextDecoder().decode(layoutRaw)) as CertificateLayoutConfig
       return { templateBytes, layout }
-    } catch {
-      // Fall back to shared chapter template
-    }
+    } catch {}
   }
 
   const templateBytes = await readAssetFile("templates/default.pdf")
