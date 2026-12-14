@@ -47,6 +47,23 @@ export interface PublicCertificateDTO {
   event_slug: string | null
 }
 
+export interface EligibleCertificateDTO {
+  event_id: number
+  event_name: string
+  event_date: string | null
+  event_slug: string | null
+  type: CertificateType
+  custom_title: string | null
+  hours: string | null
+  certificate_id: string | null
+  issued_at: string | null
+}
+
+export interface CertificateListingRepository {
+  listEligibleAttendeeCertificates(profileId: string): Promise<EligibleCertificateDTO[]>
+  listEligibleOrganizerCertificates(profileId: string): Promise<EligibleCertificateDTO[]>
+}
+
 export interface CreateCertificateInput {
   name: string
   type: CertificateType
@@ -370,4 +387,131 @@ export async function verifyCertificateById(
       event_slug: row.event_slug,
     },
   }
+}
+
+export async function createDrizzleCertificateListingRepository(): Promise<CertificateListingRepository> {
+  const [{ db }, schema] = await Promise.all([import("@/db/client"), import("@/db/schema")])
+  const {
+    activities,
+    certificates,
+    eventCertificateConfigs,
+    events,
+    organizers,
+    registrationActivities,
+    registrations,
+  } = schema
+
+  const eligibleSelect = {
+    event_id: events.id,
+    event_name: events.name,
+    event_date: events.date,
+    event_slug: events.slug,
+    custom_title: eventCertificateConfigs.customTitle,
+    hours: eventCertificateConfigs.hours,
+    certificate_id: certificates.id,
+    issued_at: certificates.issuedAt,
+  }
+
+  async function listEligibleAttendeeCertificates(
+    profileId: string
+  ): Promise<EligibleCertificateDTO[]> {
+    const rows = await db
+      .select(eligibleSelect)
+      .from(events)
+      .innerJoin(eventCertificateConfigs, eq(eventCertificateConfigs.eventId, events.id))
+      .innerJoin(registrations, eq(registrations.eventId, events.id))
+      .innerJoin(
+        registrationActivities,
+        eq(registrationActivities.registrationId, registrations.id)
+      )
+      .innerJoin(activities, eq(activities.id, registrationActivities.activityId))
+      .leftJoin(
+        certificates,
+        and(
+          eq(certificates.eventId, events.id),
+          eq(certificates.profileId, profileId),
+          eq(certificates.type, "attendee")
+        )
+      )
+      .where(
+        and(
+          eq(eventCertificateConfigs.enabled, true),
+          eq(registrations.profileId, profileId),
+          eq(activities.eventId, events.id),
+          eq(activities.name, "check_in"),
+          eq(registrationActivities.completed, true)
+        )
+      )
+
+    return rows.map(row => ({
+      ...row,
+      type: "attendee" as const,
+    }))
+  }
+
+  async function listEligibleOrganizerCertificates(
+    profileId: string
+  ): Promise<EligibleCertificateDTO[]> {
+    const rows = await db
+      .select(eligibleSelect)
+      .from(events)
+      .innerJoin(eventCertificateConfigs, eq(eventCertificateConfigs.eventId, events.id))
+      .innerJoin(organizers, eq(organizers.eventId, events.id))
+      .leftJoin(
+        certificates,
+        and(
+          eq(certificates.eventId, events.id),
+          eq(certificates.profileId, profileId),
+          eq(certificates.type, "organizer")
+        )
+      )
+      .where(and(eq(eventCertificateConfigs.enabled, true), eq(organizers.profileId, profileId)))
+
+    return rows.map(row => ({
+      ...row,
+      type: "organizer" as const,
+    }))
+  }
+
+  return {
+    listEligibleAttendeeCertificates,
+    listEligibleOrganizerCertificates,
+  }
+}
+
+export function buildCertificateDownloadUrl(eventId: number, type: CertificateType): string {
+  return `/api/certificates/download?eventId=${eventId}&type=${type}`
+}
+
+function mergeAndSortEligibleCertificates(
+  attendee: EligibleCertificateDTO[],
+  organizer: EligibleCertificateDTO[]
+): EligibleCertificateDTO[] {
+  const byKey = new Map<string, EligibleCertificateDTO>()
+  for (const item of [...attendee, ...organizer]) {
+    byKey.set(`${item.event_id}:${item.type}`, item)
+  }
+
+  return [...byKey.values()].sort((a, b) => {
+    const dateA = a.event_date ?? ""
+    const dateB = b.event_date ?? ""
+    if (dateA !== dateB) return dateB.localeCompare(dateA)
+    if (a.event_id !== b.event_id) return b.event_id - a.event_id
+    return a.type.localeCompare(b.type)
+  })
+}
+
+export async function listEligibleCertificatesForProfile(
+  profileId: string,
+  repository?: CertificateListingRepository
+): Promise<EligibleCertificateDTO[]> {
+  if (!profileId.trim()) return []
+
+  const repo = repository ?? (await createDrizzleCertificateListingRepository())
+  const [attendee, organizer] = await Promise.all([
+    repo.listEligibleAttendeeCertificates(profileId),
+    repo.listEligibleOrganizerCertificates(profileId),
+  ])
+
+  return mergeAndSortEligibleCertificates(attendee, organizer)
 }

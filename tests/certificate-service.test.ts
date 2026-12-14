@@ -1,9 +1,12 @@
 import { describe, expect, it } from "bun:test"
 import {
   type CertificateDTO,
+  type CertificateListingRepository,
   type CertificateRepository,
+  type EligibleCertificateDTO,
   issueOrGetAttendeeCertificate,
   issueOrGetCertificate,
+  listEligibleCertificatesForProfile,
 } from "@/lib/services/certificateService"
 
 interface MockState {
@@ -281,5 +284,98 @@ describe("certificateService.issueOrGetCertificate (organizer & dual-role)", () 
     expect(attendeeAgain.ok).toBe(true)
     expect(organizerAgain.ok).toBe(true)
     expect(state.insertCalls).toBe(2)
+  })
+})
+
+describe("certificateService eligibility listing", () => {
+  const profileId = "11111111-1111-1111-1111-111111111111"
+
+  function createMockListingRepo(items: {
+    attendee?: EligibleCertificateDTO[]
+    organizer?: EligibleCertificateDTO[]
+  }): CertificateListingRepository {
+    const attendee = items.attendee ?? []
+    const organizer = items.organizer ?? []
+
+    return {
+      async listEligibleAttendeeCertificates(id) {
+        if (id !== profileId) return []
+        return attendee
+      },
+      async listEligibleOrganizerCertificates(id) {
+        if (id !== profileId) return []
+        return organizer
+      },
+    }
+  }
+
+  it("lists both attendee and organizer eligible certificates sorted by most recent event date", async () => {
+    const repo = createMockListingRepo({
+      attendee: [
+        {
+          event_id: 1,
+          event_name: "Build With AI Sucre 2026",
+          event_date: "2026-04-10",
+          event_slug: "bwai-26",
+          type: "attendee",
+          custom_title: null,
+          hours: "6 horas",
+          certificate_id: null,
+          issued_at: null,
+        },
+        {
+          event_id: 2,
+          event_name: "DevFest Sucre 2026",
+          event_date: "2026-11-28",
+          event_slug: "devfest-26",
+          type: "attendee",
+          custom_title: null,
+          hours: "8 horas",
+          certificate_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          issued_at: "2026-11-29T10:00:00Z",
+        },
+      ],
+      organizer: [
+        {
+          event_id: 2,
+          event_name: "DevFest Sucre 2026",
+          event_date: "2026-11-28",
+          event_slug: "devfest-26",
+          type: "organizer",
+          custom_title: null,
+          hours: "8 horas",
+          certificate_id: null,
+          issued_at: null,
+        },
+      ],
+    })
+
+    const results = await listEligibleCertificatesForProfile(profileId, repo)
+    expect(results).toHaveLength(3)
+    expect(results.map(r => `${r.event_slug}:${r.type}`)).toEqual([
+      "devfest-26:attendee",
+      "devfest-26:organizer",
+      "bwai-26:attendee",
+    ])
+  })
+
+  it("returns empty list when profileId is empty", async () => {
+    const repo = createMockListingRepo({
+      attendee: [
+        {
+          event_id: 2,
+          event_name: "DevFest Sucre 2026",
+          event_date: "2026-11-28",
+          event_slug: "devfest-26",
+          type: "attendee",
+          custom_title: null,
+          hours: null,
+          certificate_id: null,
+          issued_at: null,
+        },
+      ],
+    })
+
+    expect(await listEligibleCertificatesForProfile("", repo)).toEqual([])
   })
 })
