@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "95762e64-11ae-4f51-a236-de252979ab00",
+  "id": "82cd6ca2-5c53-4378-8f7e-c8ee5921c2e5",
   "prevIds": ["e25a50e4-d437-40ea-bd60-d8fafafe1f80"],
   "footprints": [
     {
@@ -20,17 +20,14 @@
       "reads": ["n|sch|public"]
     },
     {
-      "statementType": "create_table",
-      "statementTarget": ["table", "public", "event_certificate_configs"],
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "events", "has_certificate"],
       "writes": [
-        "s|tbl|public.event_certificate_configs",
-        "n|tbl|public.event_certificate_configs",
-        "e|tbl|public.event_certificate_configs",
-        "n|rel|public.event_certificate_configs",
-        "n|type|public.event_certificate_configs",
-        "n|rel|public.event_certificate_configs_pkey"
+        "s|col|public.events.has_certificate",
+        "n|col|public.events.has_certificate",
+        "e|col|public.events.has_certificate"
       ],
-      "reads": ["n|sch|public"]
+      "reads": ["n|tbl|public.events", "n|sch|public"]
     },
     {
       "statementType": "create_fk",
@@ -69,25 +66,6 @@
         "n|col|public.events.id",
         "e|uniqueness|public.events.id"
       ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": ["table", "public", "event_certificate_configs"],
-      "writes": [
-        "s|fk|public.event_certificate_configs.event_certificate_configs_event_id_events_id_fkey",
-        "n|fk|public.event_certificate_configs.event_certificate_configs_event_id_events_id_fkey",
-        "e|fk|public.event_certificate_configs.event_certificate_configs_event_id_events_id_fkey",
-        "n|con|public.event_certificate_configs.event_certificate_configs_event_id_events_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.event_certificate_configs",
-        "n|sch|public",
-        "n|tbl|public.events",
-        "n|sch|public",
-        "n|col|public.event_certificate_configs.event_id",
-        "n|col|public.events.id",
-        "e|uniqueness|public.events.id"
-      ]
     }
   ],
   "deltas": [
@@ -96,15 +74,6 @@
       "row": {
         "schema": "public",
         "name": "certificates",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "name": "event_certificate_configs",
         "isRlsEnabled": false,
         "entityType": "tables"
       }
@@ -194,22 +163,6 @@
       "row": {
         "schema": "public",
         "table": "certificates",
-        "name": "file_url",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "certificates",
         "name": "issued_at",
         "type": "timestamp with time zone",
         "typeSchema": null,
@@ -225,109 +178,13 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "table": "event_certificate_configs",
-        "name": "event_id",
-        "type": "bigint",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "event_certificate_configs",
-        "name": "enabled",
+        "table": "events",
+        "name": "has_certificate",
         "type": "boolean",
         "typeSchema": null,
         "notNull": true,
         "dimensions": 0,
         "default": "false",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "event_certificate_configs",
-        "name": "template_id",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "'default'",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "event_certificate_configs",
-        "name": "custom_title",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "event_certificate_configs",
-        "name": "hours",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "event_certificate_configs",
-        "name": "created_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "event_certificate_configs",
-        "name": "updated_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -369,36 +226,9 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "table": "event_certificate_configs",
-        "name": "event_certificate_configs_event_id_events_id_fkey",
-        "nameExplicit": false,
-        "columns": ["event_id"],
-        "schemaTo": "public",
-        "tableTo": "events",
-        "columnsTo": ["id"],
-        "onUpdate": "NO ACTION",
-        "onDelete": "CASCADE",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "table": "certificates",
         "name": "certificates_pkey",
         "columns": ["id"],
-        "nameExplicit": false,
-        "entityType": "pks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "event_certificate_configs",
-        "name": "event_certificate_configs_pkey",
-        "columns": ["event_id"],
         "nameExplicit": false,
         "entityType": "pks"
       }

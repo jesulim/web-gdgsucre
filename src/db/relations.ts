@@ -41,7 +41,6 @@ export const relations = defineRelations(s, r => ({
     organizers: r.many.organizers(),
     staff: r.many.eventStaff(),
     teams: r.many.teams(),
-    certificateConfig: r.one.eventCertificateConfigs(),
     certificates: r.many.certificates(),
   },
 
@@ -144,13 +143,6 @@ export const relations = defineRelations(s, r => ({
     }),
   },
 
-  eventCertificateConfigs: {
-    event: r.one.events({
-      from: r.eventCertificateConfigs.eventId,
-      to: r.events.id,
-    }),
-  },
-
   certificates: {
     profile: r.one.profiles({
       from: r.certificates.profileId,
@@ -159,6 +151,7 @@ export const relations = defineRelations(s, r => ({
     event: r.one.events({
       from: r.certificates.eventId,
       to: r.events.id,
+      optional: false,
     }),
   },
 }))

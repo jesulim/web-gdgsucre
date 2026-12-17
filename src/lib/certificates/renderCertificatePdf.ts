@@ -1,206 +1,91 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import fontkit from "@pdf-lib/fontkit"
-import { PDFDocument, type PDFFont, type PDFPage, rgb } from "pdf-lib"
+import { layoutMultilineText, PDFDocument, type PDFFont, rgb, TextAlignment } from "pdf-lib"
 import QRCode from "qrcode"
 
-import defaultLayoutConfig from "@/assets/certificates/templates/default.layout.json"
 import { formatSpanishDate } from "@/lib/certificates/formatDate"
-import type { CertificateDTO } from "@/lib/services/certificateService"
+import type { CertificateToRender } from "@/lib/services/certificateService"
 
-interface TextElementConfig {
-  text?: string
-  organizerText?: string
-  x: number
-  y: number
-  size: number
-  minSize?: number
-  maxWidth?: number
-  font: "regular" | "bold"
-  align: "left" | "center" | "right"
-  color: string
+const BLACK = rgb(0.12, 0.12, 0.12)
+const GRAY = rgb(0.27, 0.28, 0.27)
+const BLUE = rgb(0.04, 0.34, 0.82)
+
+const LEFT = 56
+const NAME_MAX_WIDTH = 600
+const PARAGRAPH_WIDTH = 430
+
+function readAsset(relativePath: string) {
+  return readFile(path.join(process.cwd(), "src/assets/certificates", relativePath))
 }
 
-interface CertificateLayoutConfig {
-  page: { width: number; height: number }
-  fonts: { regular: string; bold: string }
-  elements: {
-    chapterLabel: TextElementConfig
-    heading: TextElementConfig
-    subtitle: TextElementConfig
-    recipientName: TextElementConfig
-    roleLine: TextElementConfig
-    eventTitle: TextElementConfig
-    eventMeta: TextElementConfig
-    issuedAt: TextElementConfig
-    certificateId: TextElementConfig
-    verifyUrl: TextElementConfig
-    qrCode: { x: number; y: number; size: number }
-  }
-}
+export async function renderCertificatePdf(certificate: CertificateToRender, origin: string) {
+  const { id, name, type, event } = certificate
 
-export interface RenderCertificateOptions {
-  verifyOrigin?: string
-}
-
-const DEFAULT_VERIFY_ORIGIN = "https://gdgsucre.com"
-
-function hexToRgb(hex: string) {
-  const clean = hex.replace("#", "")
-  const r = Number.parseInt(clean.slice(0, 2), 16) / 255
-  const g = Number.parseInt(clean.slice(2, 4), 16) / 255
-  const b = Number.parseInt(clean.slice(4, 6), 16) / 255
-  return rgb(r, g, b)
-}
-
-function fitFontSize(text: string, font: PDFFont, config: TextElementConfig): number {
-  let size = config.size
-  if (!config.maxWidth) return size
-
-  const minSize = config.minSize ?? 12
-  while (size > minSize && font.widthOfTextAtSize(text, size) > config.maxWidth) {
-    size -= 1
-  }
-  return size
-}
-
-function drawConfiguredText(
-  page: PDFPage,
-  text: string,
-  config: TextElementConfig,
-  fonts: { regular: PDFFont; bold: PDFFont }
-) {
-  const font = fonts[config.font]
-  const size = fitFontSize(text, font, config)
-  const width = font.widthOfTextAtSize(text, size)
-
-  let x = config.x
-  if (config.align === "center") {
-    x = config.x - width / 2
-  } else if (config.align === "right") {
-    x = config.x - width
-  }
-
-  page.drawText(text, {
-    x,
-    y: config.y,
-    size,
-    font,
-    color: hexToRgb(config.color),
-  })
-}
-
-async function readAssetFile(relativePath: string): Promise<Uint8Array> {
-  try {
-    return await readFile(new URL(`../../assets/certificates/${relativePath}`, import.meta.url))
-  } catch {
-    return await readFile(path.resolve(process.cwd(), "src/assets/certificates", relativePath))
-  }
-}
-
-async function loadTemplateAndLayout(templateId: string): Promise<{
-  templateBytes: Uint8Array
-  layout: CertificateLayoutConfig
-}> {
-  const safeTemplateId = /^[a-z0-9_-]+$/i.test(templateId) ? templateId : "default"
-
-  if (safeTemplateId !== "default") {
-    try {
-      const [templateBytes, layoutRaw] = await Promise.all([
-        readAssetFile(`templates/${safeTemplateId}.pdf`),
-        readAssetFile(`templates/${safeTemplateId}.layout.json`),
-      ])
-      const layout = JSON.parse(new TextDecoder().decode(layoutRaw)) as CertificateLayoutConfig
-      return { templateBytes, layout }
-    } catch {}
-  }
-
-  const templateBytes = await readAssetFile("templates/default.pdf")
-  return { templateBytes, layout: defaultLayoutConfig as CertificateLayoutConfig }
-}
-
-export async function renderCertificatePdf(
-  certificate: CertificateDTO,
-  options: RenderCertificateOptions = {}
-): Promise<Uint8Array> {
-  const { templateBytes, layout } = await loadTemplateAndLayout(certificate.template_id)
-  const [regularFontBytes, boldFontBytes] = await Promise.all([
-    readAssetFile(`fonts/${layout.fonts.regular}`),
-    readAssetFile(`fonts/${layout.fonts.bold}`),
+  const [template, regularBytes, boldBytes] = await Promise.all([
+    readAsset(`templates/${event.slug}.pdf`),
+    readAsset("fonts/GoogleSansFlex-Regular.ttf"),
+    readAsset("fonts/GoogleSansFlex-Bold.ttf"),
   ])
 
-  const doc = await PDFDocument.load(templateBytes)
+  const doc = await PDFDocument.load(template)
   doc.registerFontkit(fontkit)
+  const regular = await doc.embedFont(regularBytes, { subset: true })
+  const bold = await doc.embedFont(boldBytes, { subset: true })
 
-  const [regularFont, boldFont] = await Promise.all([
-    doc.embedFont(regularFontBytes, { subset: true }),
-    doc.embedFont(boldFontBytes, { subset: true }),
-  ])
-
-  const fonts = { regular: regularFont, bold: boldFont }
   const page = doc.getPage(0)
-  const { elements } = layout
+  const center = page.getWidth() / 2
 
-  const verifyOrigin = (options.verifyOrigin || DEFAULT_VERIFY_ORIGIN).replace(/\/+$/, "")
-  const verifyPath = `/certificates/verify/${certificate.id}`
-  const verifyUrl = `${verifyOrigin}${verifyPath}`
-
-  const roleLabel = certificate.type === "organizer" ? "Organizador" : "Participante"
-  const headingText =
-    certificate.type === "organizer" && elements.heading.organizerText
-      ? elements.heading.organizerText
-      : (elements.heading.text ?? "CERTIFICADO DE PARTICIPACIÓN")
-
-  const eventTitle = certificate.custom_title?.trim() || certificate.event_name
-  const formattedEventDate = formatSpanishDate(certificate.event_date)
-  const metaParts = [formattedEventDate, certificate.hours?.trim()].filter(Boolean)
-  const eventMetaText = metaParts.join("  •  ")
-  const issuedDateText = formatSpanishDate(certificate.issued_at) ?? certificate.issued_at
-
-  drawConfiguredText(
-    page,
-    elements.chapterLabel.text ?? "GOOGLE DEVELOPER GROUP SUCRE",
-    elements.chapterLabel,
-    fonts
-  )
-  drawConfiguredText(page, headingText, elements.heading, fonts)
-  drawConfiguredText(
-    page,
-    elements.subtitle.text ?? "Se otorga el presente certificado a:",
-    elements.subtitle,
-    fonts
-  )
-  drawConfiguredText(page, certificate.name, elements.recipientName, fonts)
-  drawConfiguredText(
-    page,
-    `Por su participación en calidad de ${roleLabel} en:`,
-    elements.roleLine,
-    fonts
-  )
-  drawConfiguredText(page, eventTitle, elements.eventTitle, fonts)
-  if (eventMetaText) {
-    drawConfiguredText(page, eventMetaText, elements.eventMeta, fonts)
+  function drawCentered(text: string, y: number, size: number, font: PDFFont, color = BLACK) {
+    page.drawText(text, {
+      x: center - font.widthOfTextAtSize(text, size) / 2,
+      y,
+      size,
+      font,
+      color,
+    })
   }
-  drawConfiguredText(page, `Emitido el ${issuedDateText}`, elements.issuedAt, fonts)
-  drawConfiguredText(page, `Certificado ID: ${certificate.id}`, elements.certificateId, fonts)
-  drawConfiguredText(page, `Verificar en: ${verifyUrl}`, elements.verifyUrl, fonts)
 
-  const qrPngBuffer = await QRCode.toBuffer(verifyUrl, {
-    type: "png",
-    width: 300,
-    margin: 1,
-    color: {
-      dark: "#111827",
-      light: "#FFFFFF",
-    },
-  })
-  const qrImage = await doc.embedPng(qrPngBuffer)
-  page.drawImage(qrImage, {
-    x: elements.qrCode.x,
-    y: elements.qrCode.y,
-    width: elements.qrCode.size,
-    height: elements.qrCode.size,
-  })
+  const isOrganizer = type === "organizer"
+  const eventDate = formatSpanishDate(event.date)
+  const verifyUrl = `${origin}/certificado/${id}`
 
-  return await doc.save()
+  drawCentered(`CERTIFICADO DE ${isOrganizer ? "ORGANIZACIÓN" : "PARTICIPACIÓN"}`, 451, 32, bold)
+  drawCentered(
+    "Por la presente se reconoce y se otorga este certificado a:",
+    427,
+    13,
+    regular,
+    GRAY
+  )
+
+  let nameSize = 34
+  while (nameSize > 16 && bold.widthOfTextAtSize(name, nameSize) > NAME_MAX_WIDTH) nameSize -= 1
+  drawCentered(name, 382, nameSize, bold)
+
+  const paragraph = layoutMultilineText(
+    `Por su destacada participación como ${isOrganizer ? "organizador" : "participante"} en el evento ${event.name}${eventDate ? ` celebrado el ${eventDate}` : ""}`,
+    {
+      alignment: TextAlignment.Center,
+      font: regular,
+      fontSize: 14,
+      bounds: { x: center - PARAGRAPH_WIDTH / 2, y: 359, width: PARAGRAPH_WIDTH, height: 0 },
+    }
+  )
+  for (const { text, y } of paragraph.lines) drawCentered(text, y, 14, regular)
+
+  const footer = { x: LEFT, font: regular }
+  page.drawText(`Emitido en Sucre, Bolivia, el ${formatSpanishDate(certificate.issuedAt)}`, {
+    ...footer,
+    y: 83,
+    size: 11,
+    color: BLACK,
+  })
+  page.drawText(`Certificado ID: ${id}`, { ...footer, y: 67, size: 9, color: GRAY })
+  page.drawText(`Verificar en: ${verifyUrl}`, { ...footer, y: 52, size: 9, color: BLUE })
+
+  const qr = await doc.embedPng(await QRCode.toBuffer(verifyUrl, { width: 300, margin: 1 }))
+  page.drawImage(qr, { x: 706, y: 56, width: 80, height: 80 })
+
+  return doc.save()
 }

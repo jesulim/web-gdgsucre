@@ -1,0 +1,61 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7d747bd1-c1a0-41ef-b858-8d765e8a7c9a",
+  "prevIds": ["82cd6ca2-5c53-4378-8f7e-c8ee5921c2e5"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "profiles", "auth_user_id"],
+      "writes": [
+        "s|col|public.profiles.auth_user_id",
+        "n|col|public.profiles.auth_user_id",
+        "e|col|public.profiles.auth_user_id"
+      ],
+      "reads": ["n|tbl|public.profiles", "n|sch|public"]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": ["table", "public", "profiles"],
+      "writes": [
+        "s|uq|public.profiles.profiles_auth_user_id_key",
+        "n|uq|public.profiles.profiles_auth_user_id_key",
+        "e|uq|public.profiles.profiles_auth_user_id_key",
+        "n|con|public.profiles.profiles_auth_user_id_key",
+        "n|rel|public.profiles_auth_user_id_key"
+      ],
+      "reads": ["n|tbl|public.profiles", "n|sch|public", "n|col|public.profiles.auth_user_id"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "auth_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profiles_auth_user_id_key",
+        "nameExplicit": false,
+        "columns": ["auth_user_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

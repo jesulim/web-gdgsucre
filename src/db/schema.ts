@@ -42,6 +42,7 @@ export const badges = snakeCase.table("badges", {
 export const profiles = snakeCase.table("profiles", {
   id: uuid().primaryKey(),
   ...timestamps(),
+  authUserId: uuid().unique(),
   firstName: text().notNull(),
   lastName: text().notNull(),
   email: text(),
@@ -76,6 +77,7 @@ export const events = snakeCase.table(
     date: date(),
     slug: text(),
     registrationOpen: boolean().default(true).notNull(),
+    hasCertificate: boolean().default(false).notNull(),
   },
   table => [uniqueIndex("idx_events_slug").on(table.slug)]
 )
@@ -276,17 +278,6 @@ export const calendarEvents = snakeCase.table(
   ]
 )
 
-export const eventCertificateConfigs = snakeCase.table("event_certificate_configs", {
-  eventId: bigint({ mode: "number" })
-    .primaryKey()
-    .references(() => events.id, { onDelete: "cascade" }),
-  enabled: boolean().default(false).notNull(),
-  templateId: text().default("default").notNull(),
-  customTitle: text(),
-  hours: text(),
-  ...timestamps(),
-})
-
 export const certificates = snakeCase.table(
   "certificates",
   {
@@ -299,7 +290,6 @@ export const certificates = snakeCase.table(
     eventId: bigint({ mode: "number" })
       .notNull()
       .references(() => events.id, { onDelete: "cascade" }),
-    fileUrl: text(),
     issuedAt: timestamp({ withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   table => [
