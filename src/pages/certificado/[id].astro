@@ -1,0 +1,134 @@
+---
+import ArrowOutward from "@/assets/icons/arrow_outward.svg"
+import Footer from "@/components/landing/Footer.astro"
+import Header from "@/components/landing/Header.astro"
+import ScrambledText from "@/components/landing/ScrambledText.astro"
+import BaseLayout from "@/layout/BaseLayout.astro"
+import { formatSpanishDate } from "@/lib/certificates/formatDate"
+import { verifyCertificateById } from "@/lib/services/certificateService"
+import { certificateIdSchema } from "@/lib/validators/certificate"
+
+const parsedId = certificateIdSchema.safeParse(Astro.params.id ?? "")
+
+const certificate = parsedId.data ? await verifyCertificateById(parsedId.data) : null
+const typeLabel = certificate?.type === "organizer" ? "Organizador" : "Participante"
+
+const pageTitle = certificate
+  ? `Certificado verificado — ${certificate.name} | GDG Sucre`
+  : "Certificado no encontrado | GDG Sucre"
+const pageDescription = certificate
+  ? `Verificación oficial de certificado de ${typeLabel} para ${certificate.event?.name} emitido por GDG Sucre.`
+  : "No se pudo verificar el certificado solicitado en GDG Sucre."
+---
+
+<BaseLayout enableThemePreference title={pageTitle} description={pageDescription}>
+  <Header />
+
+  <main class="flex-1 overflow-x-hidden mt-16">
+    <section class="flex flex-col">
+      {certificate ? (
+        <>
+          <div class="p-4 border-b">
+            <div class="flex gap-2 items-baseline">
+              <ScrambledText text="Certificado verificado" />
+              <span class="w-3 h-1 bg-green-500" />
+            </div>
+            <p class="pt-2 text-base md:text-lg">Este certificado fue emitido por GDG Sucre.</p>
+          </div>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2">
+            <div class="p-4 border-b sm:border-r">
+              <dt class="font-monospace text-xs uppercase text-neutral-600 dark:text-neutral-400">
+                Nombre completo
+              </dt>
+              <dd class="mt-2 text-lg text-black dark:text-white">{certificate.name}</dd>
+            </div>
+
+            <div class="p-4 border-b sm:border-r">
+              <dt class="font-monospace text-xs uppercase text-neutral-600 dark:text-neutral-400">
+                Tipo
+              </dt>
+              <dd class="mt-2 text-lg text-black dark:text-white">{typeLabel}</dd>
+            </div>
+
+            <div class="p-4 border-b sm:border-r">
+              <dt class="font-monospace text-xs uppercase text-neutral-600 dark:text-neutral-400">
+                Evento
+              </dt>
+              <dd class="mt-2 text-lg text-black dark:text-white">
+                {certificate.event?.slug ? (
+                  <a
+                    href={`/eventos/${certificate.event?.slug}`}
+                    class="underline hover:text-blue-600 transition-colors"
+                  >
+                    {certificate.event?.name}
+                  </a>
+                ) : (
+                  certificate.event?.name
+                )}
+              </dd>
+            </div>
+
+            {certificate.event?.date && (
+              <div class="p-4 border-b sm:border-r">
+                <dt class="font-monospace text-xs uppercase text-neutral-600 dark:text-neutral-400">
+                  Fecha del evento
+                </dt>
+                <dd class="mt-2 text-base text-black dark:text-white">
+                  {formatSpanishDate(certificate.event.date)}
+                </dd>
+              </div>
+            )}
+
+            <div class="p-4 border-b sm:border-r">
+              <dt class="font-monospace text-xs uppercase text-neutral-600 dark:text-neutral-400">
+                Fecha de emisión
+              </dt>
+              <dd class="mt-2 text-base text-black dark:text-white">
+                {formatSpanishDate(certificate.issuedAt)}
+              </dd>
+            </div>
+
+            <div class="p-4 border-b">
+              <dt class="font-monospace text-xs uppercase text-neutral-600 dark:text-neutral-400">
+                ID del certificado
+              </dt>
+              <dd class="mt-2 break-all font-monospace text-sm text-black dark:text-white">
+                {certificate.id}
+              </dd>
+            </div>
+          </dl>
+        </>
+      ) : (
+        <div class="p-4 border-b">
+          <div class="flex gap-2 items-baseline">
+            <ScrambledText text="Certificado no verificado" />
+            <span class="w-3 h-1 bg-ted-500" />
+          </div>
+          <p class="pt-2 text-base md:text-lg">
+            No pudimos verificar este certificado. Comprueba que el enlace o código QR sea correcto.
+          </p>
+        </div>
+      )}
+    </section>
+
+    <nav class="p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+      <a
+        href="/"
+        class="bg-off-white text-black group w-full sm:w-72 flex items-center justify-between border p-4 rounded-sm uppercase font-light hover:bg-blue-500 transition-colors"
+      >
+        Volver al inicio
+        <ArrowOutward class="size-5 group-hover:translate-1 group-hover:-translate-y-1 transition-transform ease-in-out" />
+      </a>
+      <a
+        href="/eventos"
+        class="bg-off-white text-black group w-full sm:w-72 flex items-center justify-between border p-4 rounded-sm uppercase font-light hover:bg-green-500 hover:text-black hover:border-green-500 transition-colors"
+      >
+        Eventos pasados
+        <ArrowOutward class="size-5 group-hover:translate-1 group-hover:-translate-y-1 transition-transform ease-in-out" />
+      </a>
+    </nav>
+  </main>
+
+  <Footer />
+</BaseLayout>

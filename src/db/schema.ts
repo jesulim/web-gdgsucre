@@ -42,6 +42,7 @@ export const badges = snakeCase.table("badges", {
 export const profiles = snakeCase.table("profiles", {
   id: uuid().primaryKey(),
   ...timestamps(),
+  authUserId: uuid().unique(),
   firstName: text().notNull(),
   lastName: text().notNull(),
   email: text(),
@@ -76,6 +77,7 @@ export const events = snakeCase.table(
     date: date(),
     slug: text(),
     registrationOpen: boolean().default(true).notNull(),
+    hasCertificate: boolean().default(false).notNull(),
   },
   table => [uniqueIndex("idx_events_slug").on(table.slug)]
 )
@@ -273,5 +275,25 @@ export const calendarEvents = snakeCase.table(
       ${table.startDatetime} IS NULL OR
       ${table.endDatetime} >= ${table.startDatetime}`
     ),
+  ]
+)
+
+export const certificates = snakeCase.table(
+  "certificates",
+  {
+    id: uuid().defaultRandom().primaryKey(),
+    name: text().notNull(),
+    type: text().notNull(),
+    profileId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    eventId: bigint({ mode: "number" })
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    issuedAt: timestamp({ withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  },
+  table => [
+    unique("unique_certificates_profile_event_type").on(table.profileId, table.eventId, table.type),
+    check("check_certificates_type", sql`${table.type} IN ('attendee', 'organizer')`),
   ]
 )

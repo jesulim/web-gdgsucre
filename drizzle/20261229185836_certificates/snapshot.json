@@ -1,0 +1,259 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "82cd6ca2-5c53-4378-8f7e-c8ee5921c2e5",
+  "prevIds": ["e25a50e4-d437-40ea-bd60-d8fafafe1f80"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "certificates"],
+      "writes": [
+        "s|tbl|public.certificates",
+        "n|tbl|public.certificates",
+        "e|tbl|public.certificates",
+        "n|rel|public.certificates",
+        "n|type|public.certificates",
+        "n|rel|public.certificates_pkey",
+        "n|rel|public.unique_certificates_profile_event_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "events", "has_certificate"],
+      "writes": [
+        "s|col|public.events.has_certificate",
+        "n|col|public.events.has_certificate",
+        "e|col|public.events.has_certificate"
+      ],
+      "reads": ["n|tbl|public.events", "n|sch|public"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "certificates"],
+      "writes": [
+        "s|fk|public.certificates.certificates_profile_id_profiles_id_fkey",
+        "n|fk|public.certificates.certificates_profile_id_profiles_id_fkey",
+        "e|fk|public.certificates.certificates_profile_id_profiles_id_fkey",
+        "n|con|public.certificates.certificates_profile_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.certificates",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.certificates.profile_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "certificates"],
+      "writes": [
+        "s|fk|public.certificates.certificates_event_id_events_id_fkey",
+        "n|fk|public.certificates.certificates_event_id_events_id_fkey",
+        "e|fk|public.certificates.certificates_event_id_events_id_fkey",
+        "n|con|public.certificates.certificates_event_id_events_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.certificates",
+        "n|sch|public",
+        "n|tbl|public.events",
+        "n|sch|public",
+        "n|col|public.certificates.event_id",
+        "n|col|public.events.id",
+        "e|uniqueness|public.events.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "certificates",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "profile_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "event_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "issued_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "events",
+        "name": "has_certificate",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "certificates_profile_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": ["profile_id"],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "certificates_event_id_events_id_fkey",
+        "nameExplicit": false,
+        "columns": ["event_id"],
+        "schemaTo": "public",
+        "tableTo": "events",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "certificates_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "unique_certificates_profile_event_type",
+        "nameExplicit": true,
+        "columns": ["profile_id", "event_id", "type"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "certificates",
+        "name": "check_certificates_type",
+        "value": "\"type\" IN ('attendee', 'organizer')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
